@@ -547,7 +547,7 @@
                                                         <TextBlock Text="The new PIN or password works on all your devices." Style="{StaticResource CaptionText}" TextWrapping="Wrap" TextTrimming="None" />
                                                     </StackPanel.Children>
                                                 </StackPanel>
-                                                <Button Grid.Column="1" Content="Change" Style="{StaticResource CardPillButton}" />
+                                                <Button Grid.Column="1" Content="Change" Style="{StaticResource CardPillButton}" Click="OnVaultChangePin" />
                                             </Grid.Children>
                                         </Grid>
                                         <Border Height="1" Background="{ThemeResource ClawgramLineBrush}" />
@@ -701,7 +701,7 @@
                                                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                                                     <StackPanel.Children>
                                                         <Button Style="{StaticResource GhostButton}" Content="Open" Click="OnOpenDownloads" />
-                                                        <Button Style="{StaticResource CardPillButton}" Content="Change" />
+                                                        <Button Style="{StaticResource CardPillButton}" Content="Change" Click="OnChangeDownloads" />
                                                     </StackPanel.Children>
                                                 </StackPanel>
                                             </Grid.Children>

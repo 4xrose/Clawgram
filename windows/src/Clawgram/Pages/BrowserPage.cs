@@ -29,15 +29,6 @@ namespace Clawgram.Pages;
 public sealed partial class BrowserPage : Page
 {
 	
-	private interface IBrowserPage_BindingsScopeConnector
-	{
-		WeakReference Parent { get; set; }
-
-		bool ContainsElement(int connectionId);
-
-		void RegisterForElementConnection(int connectionId, IComponentConnector connector);
-	}
-
 	
 	
 	

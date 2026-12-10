@@ -95,7 +95,7 @@
                                     Background="#FFFFFFFF"
                                     Foreground="#FF010F4E"
                                     VerticalAlignment="Center"
-                                    Content="See Pro" />
+                                    Content="See Pro" Click="OnSeePro" />
                             </Grid.Children>
                         </Grid>
                         <Grid x:Name="StatusCard"
@@ -165,7 +165,7 @@
                                                 </Border>
                                                 <TextBlock Text="No folders syncing yet" Style="{StaticResource HeadlineText}" FontSize="20" HorizontalAlignment="Center" />
                                                 <TextBlock Style="{StaticResource BodyText}" TextAlignment="Center" Foreground="{ThemeResource ClawgramMutedBrush}" Text="Add a folder such as Pictures, Screenshots or Documents. New files upload to the cloud folder you choose." />
-                                                <Button Style="{StaticResource InkPillButton}" Content="Add a folder" HorizontalAlignment="Center" Margin="0,6,0,0" />
+                                                <Button Style="{StaticResource InkPillButton}" Content="Add a folder" HorizontalAlignment="Center" Margin="0,6,0,0" Click="OnAdd" />
                                             </StackPanel.Children>
                                         </StackPanel>
                                     </Border.Child>

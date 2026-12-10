@@ -7,7 +7,7 @@
     Background="#00FFFFFF"
     AllowDrop="True" Loaded="OnLoaded" Drop="OnDrop" DragOver="OnDragOver" Unloaded="OnUnloaded">
     <Page.Resources>
-        <DataTemplate x:Key="VaultListTemplate">
+        <DataTemplate x:Key="VaultListTemplate" x:DataType="vm:VaultItem">
             <DataTemplate.Template>
                 <Grid Height="56" ColumnSpacing="14" Padding="8,0">
                     <Grid.ColumnDefinitions>
@@ -17,14 +17,14 @@
                         <ColumnDefinition Width="100" />
                     </Grid.ColumnDefinitions>
                     <Grid.Children>
-                        <Border Width="40" Height="40" CornerRadius="10">
+                        <Border Width="40" Height="40" CornerRadius="10" Background="{x:Bind TileBackground, Mode=OneWay}">
                             <Border.Child>
                                 <Grid>
                                     <Grid.Children>
-                                        <FontIcon FontSize="17" />
-                                        <Grid Width="30" Height="25" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <FontIcon FontSize="17" Glyph="{x:Bind Glyph, Mode=OneWay}" Foreground="{x:Bind KindBrush, Mode=OneWay}" Visibility="{x:Bind FileIconVisibility, Mode=OneWay}" />
+                                        <Grid Width="30" Height="25" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{x:Bind FolderVisibility, Mode=OneWay}">
                                             <Grid.Children>
-                                                <controls:FolderArt Width="30" Height="25" />
+                                                <controls:FolderArt Width="30" Height="25" Accent="{x:Bind Accent, Mode=OneWay}" />
                                                 <Border
                                                     Width="14"
                                                     Height="14"
@@ -34,29 +34,29 @@
                                                     Margin="0,0,-4,-4"
                                                     Background="{ThemeResource ClawgramInkBrush}">
                                                     <Border.Child>
-                                                        <FontIcon Glyph="" FontSize="7" Foreground="{ThemeResource ClawgramOnInkBrush}" />
+                                                        <FontIcon Glyph="&#xE72E;" FontSize="7" Foreground="{ThemeResource ClawgramOnInkBrush}" />
                                                     </Border.Child>
                                                 </Border>
                                             </Grid.Children>
                                         </Grid>
-                                        <Image Stretch="UniformToFill" />
+                                        <Image Stretch="UniformToFill" Source="{x:Bind Thumbnail, Mode=OneWay}" Visibility="{x:Bind ThumbVisibility, Mode=OneWay}" />
                                     </Grid.Children>
                                 </Grid>
                             </Border.Child>
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                             <StackPanel.Children>
-                                <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                <ProgressBar Maximum="1" />
+                                <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{x:Bind Name, Mode=OneWay}" />
+                                <ProgressBar Maximum="1" Value="{x:Bind Progress, Mode=OneWay}" Visibility="{x:Bind ProgressVisibility, Mode=OneWay}" />
                             </StackPanel.Children>
                         </StackPanel>
-                        <TextBlock Grid.Column="2" Style="{StaticResource CaptionText}" VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="3" Style="{StaticResource CaptionText}" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                        <TextBlock Grid.Column="2" Style="{StaticResource CaptionText}" VerticalAlignment="Center" Text="{x:Bind FolderText, Mode=OneWay}" />
+                        <TextBlock Grid.Column="3" Style="{StaticResource CaptionText}" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{x:Bind SizeText, Mode=OneWay}" />
                     </Grid.Children>
                 </Grid>
             </DataTemplate.Template>
         </DataTemplate>
-        <DataTemplate x:Key="VaultGridTemplate">
+        <DataTemplate x:Key="VaultGridTemplate" x:DataType="vm:VaultItem">
             <DataTemplate.Template>
                 <Grid
                     Width="168"
@@ -70,14 +70,14 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
                     <Grid.Children>
-                        <Border Margin="8,8,8,0" CornerRadius="14">
+                        <Border Margin="8,8,8,0" CornerRadius="14" Background="{x:Bind TileBackground, Mode=OneWay}">
                             <Border.Child>
                                 <Grid>
                                     <Grid.Children>
-                                        <FontIcon FontSize="34" />
-                                        <Grid Width="72" Height="60" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <FontIcon FontSize="34" Glyph="{x:Bind Glyph, Mode=OneWay}" Foreground="{x:Bind KindBrush, Mode=OneWay}" Visibility="{x:Bind FileIconVisibility, Mode=OneWay}" />
+                                        <Grid Width="72" Height="60" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{x:Bind FolderVisibility, Mode=OneWay}">
                                             <Grid.Children>
-                                                <controls:FolderArt Width="72" Height="60" />
+                                                <controls:FolderArt Width="72" Height="60" Accent="{x:Bind Accent, Mode=OneWay}" />
                                                 <Border
                                                     Width="24"
                                                     Height="24"
@@ -89,21 +89,21 @@
                                                     BorderBrush="{ThemeResource ClawgramCardBrush}"
                                                     BorderThickness="2">
                                                     <Border.Child>
-                                                        <FontIcon Glyph="" FontSize="10" Foreground="{ThemeResource ClawgramOnInkBrush}" />
+                                                        <FontIcon Glyph="&#xE72E;" FontSize="10" Foreground="{ThemeResource ClawgramOnInkBrush}" />
                                                     </Border.Child>
                                                 </Border>
                                             </Grid.Children>
                                         </Grid>
-                                        <Image Stretch="UniformToFill" />
-                                        <ProgressBar Maximum="1" VerticalAlignment="Bottom" Margin="8" />
+                                        <Image Stretch="UniformToFill" Source="{x:Bind Thumbnail, Mode=OneWay}" Visibility="{x:Bind ThumbVisibility, Mode=OneWay}" />
+                                        <ProgressBar Maximum="1" VerticalAlignment="Bottom" Margin="8" Value="{x:Bind Progress, Mode=OneWay}" Visibility="{x:Bind ProgressVisibility, Mode=OneWay}" />
                                     </Grid.Children>
                                 </Grid>
                             </Border.Child>
                         </Border>
                         <StackPanel Grid.Row="1" Padding="12,8,12,10" Spacing="2">
                             <StackPanel.Children>
-                                <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Style="{StaticResource CaptionText}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{x:Bind Name, Mode=OneWay}" />
+                                <TextBlock Style="{StaticResource CaptionText}" TextTrimming="CharacterEllipsis" Text="{x:Bind Detail, Mode=OneWay}" />
                             </StackPanel.Children>
                         </StackPanel>
                     </Grid.Children>
@@ -141,8 +141,8 @@
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <StackPanel.Children>
-                                        <Button Style="{StaticResource InkPillButton}" Content="Continue" />
-                                        <Button Style="{StaticResource GhostButton}" Content="Next" />
+                                        <Button Style="{StaticResource InkPillButton}" Content="Continue" Click="OnIntroContinue" />
+                                        <Button Style="{StaticResource GhostButton}" Content="Next" Click="OnIntroNext" />
                                     </StackPanel.Children>
                                 </StackPanel>
                             </StackPanel.Children>
@@ -239,13 +239,13 @@
                                                 </Button>
                                             </StackPanel.Children>
                                         </StackPanel>
-                                        <HyperlinkButton Content="Forgot your PIN? Use your recovery key" Padding="0" />
+                                        <HyperlinkButton Content="Forgot your PIN? Use your recovery key" Padding="0" Click="OnForgot" />
                                     </StackPanel.Children>
                                 </StackPanel>
                                 <StackPanel x:Name="ErrorPanel" Spacing="12" Visibility="Collapsed">
                                     <StackPanel.Children>
                                         <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource ClawgramRedBrush}" />
-                                        <Button Style="{StaticResource CardPillButton}" Content="Try again" />
+                                        <Button Style="{StaticResource CardPillButton}" Content="Try again" Click="OnRetry" />
                                     </StackPanel.Children>
                                 </StackPanel>
                             </StackPanel.Children>

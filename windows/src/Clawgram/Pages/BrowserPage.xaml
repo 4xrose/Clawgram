@@ -7,7 +7,7 @@
     Background="#00FFFFFF"
     AllowDrop="True" DragOver="OnDragOver" Drop="OnDrop" DragLeave="OnDragLeave">
     <Page.Resources>
-        <DataTemplate x:Key="FolderTemplate">
+        <DataTemplate x:Key="FolderTemplate" x:DataType="vm:FolderItem">
             <DataTemplate.Template>
                 <Grid
                     Width="176"
@@ -18,7 +18,7 @@
                     BorderBrush="{ThemeResource ClawgramHairlineBrush}"
                     BorderThickness="1">
                     <Grid.Children>
-                        <c:FolderArt Width="50" Height="41" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                        <c:FolderArt Width="50" Height="41" Accent="{x:Bind Accent, Mode=OneWay}" HorizontalAlignment="Left" VerticalAlignment="Top" />
                         <Border
                             Width="24"
                             Height="24"
@@ -26,22 +26,23 @@
                             Background="{ThemeResource ClawgramPressedBrush}"
                             HorizontalAlignment="Right"
                             VerticalAlignment="Top"
+                            Visibility="{x:Bind SyncedVisibility, Mode=OneWay}"
                             ToolTipService.ToolTip="Auto sync is on">
                             <Border.Child>
-                                <FontIcon Glyph="" FontSize="11" Foreground="{ThemeResource ClawgramGreenBrush}" />
+                                <FontIcon Glyph="&#xE895;" FontSize="11" Foreground="{ThemeResource ClawgramGreenBrush}" />
                             </Border.Child>
                         </Border>
                         <StackPanel VerticalAlignment="Bottom" Spacing="2">
                             <StackPanel.Children>
-                                <TextBlock Style="{StaticResource TitleText}" />
-                                <TextBlock Style="{StaticResource CaptionText}" />
+                                <TextBlock Style="{StaticResource TitleText}" Text="{x:Bind Name, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Style="{StaticResource CaptionText}" Text="{x:Bind Detail, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
                             </StackPanel.Children>
                         </StackPanel>
                     </Grid.Children>
                 </Grid>
             </DataTemplate.Template>
         </DataTemplate>
-        <DataTemplate x:Key="FileListTemplate">
+        <DataTemplate x:Key="FileListTemplate" x:DataType="vm:FileItem">
             <DataTemplate.Template>
                 <Grid Padding="10,8,6,8" ColumnSpacing="14" Background="#00FFFFFF">
                     <Grid.ColumnDefinitions>
@@ -51,51 +52,52 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <Grid.Children>
-                        <Grid Width="46" Height="46" CornerRadius="14">
+                        <Grid Width="46" Height="46" CornerRadius="14" Background="{x:Bind KindContainer, Mode=OneWay}">
                             <Grid.Children>
-                                <FontIcon FontSize="19" />
-                                <Image Stretch="UniformToFill" />
-                                <ProgressBar VerticalAlignment="Bottom" Maximum="1" MinHeight="3" />
+                                <FontIcon FontSize="19" Glyph="{x:Bind Glyph, Mode=OneWay}" Foreground="{x:Bind KindBrush, Mode=OneWay}" Visibility="{x:Bind GlyphVisibility, Mode=OneWay}" />
+                                <Image Stretch="UniformToFill" Source="{x:Bind Thumbnail, Mode=OneWay}" Visibility="{x:Bind ThumbVisibility, Mode=OneWay}" />
+                                <ProgressBar VerticalAlignment="Bottom" Maximum="1" MinHeight="3" Value="{x:Bind Fetch, Mode=OneWay}" Visibility="{x:Bind FetchVisibility, Mode=OneWay}" />
                             </Grid.Children>
                         </Grid>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                             <StackPanel.Children>
-                                <TextBlock Style="{StaticResource TitleText}" FontWeight="Medium" />
-                                <TextBlock Style="{StaticResource CaptionText}" />
+                                <TextBlock Style="{StaticResource TitleText}" FontWeight="Medium" Text="{x:Bind Name, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Style="{StaticResource CaptionText}" Text="{x:Bind Detail, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
                             </StackPanel.Children>
                         </StackPanel>
-                        <TextBlock Grid.Column="2" Style="{StaticResource CaptionText}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                        <Button Grid.Column="3" Style="{StaticResource IconGhostButton}" ToolTipService.ToolTip="Star">
+                        <TextBlock Grid.Column="2" Style="{StaticResource CaptionText}" VerticalAlignment="Center" Margin="0,0,8,0" Text="{x:Bind SizeText}" />
+                        <Button Grid.Column="3" Style="{StaticResource IconGhostButton}" ToolTipService.ToolTip="Star" Tag="{x:Bind}" Click="OnStarClick" Visibility="{x:Bind StarVisibility, Mode=OneWay}">
                             <Button.Content>
-                                <FontIcon FontSize="14" />
+                                <FontIcon FontSize="14" Glyph="{x:Bind StarGlyph, Mode=OneWay}" Foreground="{x:Bind StarBrush, Mode=OneWay}" />
                             </Button.Content>
                         </Button>
                     </Grid.Children>
                 </Grid>
             </DataTemplate.Template>
         </DataTemplate>
-        <DataTemplate x:Key="FileGridTemplate">
+        <DataTemplate x:Key="FileGridTemplate" x:DataType="vm:FileItem">
             <DataTemplate.Template>
                 <StackPanel Width="164" Padding="8" Spacing="8" Background="#00FFFFFF">
                     <StackPanel.Children>
-                        <Grid Width="148" Height="148" CornerRadius="16">
+                        <Grid Width="148" Height="148" CornerRadius="16" Background="{x:Bind KindContainer, Mode=OneWay}">
                             <Grid.Children>
                                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
                                     <StackPanel.Children>
-                                        <FontIcon FontSize="36" />
-                                        <TextBlock FontSize="11" FontWeight="Bold" CharacterSpacing="60" HorizontalAlignment="Center" />
+                                        <FontIcon FontSize="36" Glyph="{x:Bind Glyph, Mode=OneWay}" Foreground="{x:Bind KindBrush, Mode=OneWay}" Visibility="{x:Bind GlyphVisibility, Mode=OneWay}" />
+                                        <TextBlock FontSize="11" FontWeight="Bold" CharacterSpacing="60" HorizontalAlignment="Center" Text="{x:Bind Extension}" />
                                     </StackPanel.Children>
                                 </StackPanel>
-                                <Image Stretch="UniformToFill" />
+                                <Image Stretch="UniformToFill" Source="{x:Bind Thumbnail, Mode=OneWay}" Visibility="{x:Bind ThumbVisibility, Mode=OneWay}" />
                                 <Border
                                     Width="30"
                                     Height="30"
                                     CornerRadius="15"
                                     Background="#73000000"
                                     HorizontalAlignment="Center"
-                                    VerticalAlignment="Center">
+                                    VerticalAlignment="Center"
+                                    Visibility="{x:Bind VideoBadgeVisibility, Mode=OneWay}">
                                     <Border.Child>
-                                        <FontIcon Glyph="" FontSize="12" Foreground="#FFFFFFFF" />
+                                        <FontIcon Glyph="&#xE768;" FontSize="12" Foreground="#FFFFFFFF" />
                                     </Border.Child>
                                 </Border>
                                 <Button
@@ -106,18 +108,21 @@
                                     HorizontalAlignment="Right"
                                     VerticalAlignment="Top"
                                     Background="#59000000"
-                                    ToolTipService.ToolTip="Star">
+                                    ToolTipService.ToolTip="Star"
+                                    Tag="{x:Bind}"
+                                    Click="OnStarClick"
+                                    Visibility="{x:Bind StarVisibility, Mode=OneWay}">
                                     <Button.Content>
-                                        <FontIcon FontSize="13" />
+                                        <FontIcon FontSize="13" Glyph="{x:Bind StarGlyph, Mode=OneWay}" Foreground="{x:Bind StarBrush, Mode=OneWay}" />
                                     </Button.Content>
                                 </Button>
-                                <ProgressBar VerticalAlignment="Bottom" Maximum="1" MinHeight="3" />
+                                <ProgressBar VerticalAlignment="Bottom" Maximum="1" MinHeight="3" Value="{x:Bind Fetch, Mode=OneWay}" Visibility="{x:Bind FetchVisibility, Mode=OneWay}" />
                             </Grid.Children>
                         </Grid>
                         <StackPanel Spacing="2" Padding="2,0">
                             <StackPanel.Children>
-                                <TextBlock FontSize="13" FontWeight="Medium" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
-                                <TextBlock Style="{StaticResource CaptionText}" FontSize="11" />
+                                <TextBlock FontSize="13" FontWeight="Medium" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Text="{x:Bind Name, Mode=OneWay}" />
+                                <TextBlock Style="{StaticResource CaptionText}" FontSize="11" Text="{x:Bind Detail, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
                             </StackPanel.Children>
                         </StackPanel>
                     </StackPanel.Children>

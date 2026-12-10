@@ -28,15 +28,6 @@ namespace Clawgram.Pages;
 public sealed partial class ShellPage : Page
 {
 	
-	private interface IShellPage_BindingsScopeConnector
-	{
-		WeakReference Parent { get; set; }
-
-		bool ContainsElement(int connectionId);
-
-		void RegisterForElementConnection(int connectionId, IComponentConnector connector);
-	}
-
 	
 	
 	private string _transferFilter = "all";

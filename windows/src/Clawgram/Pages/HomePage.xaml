@@ -25,7 +25,7 @@
                                         </StackPanel>
                                         <StackPanel x:Name="GreetingActions" Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                                             <StackPanel.Children>
-                                                <Button Style="{StaticResource IconCircleButton}" ToolTipService.ToolTip="Refresh (F5)">
+                                                <Button Style="{StaticResource IconCircleButton}" ToolTipService.ToolTip="Refresh (F5)" Click="OnRefresh">
                                                     <Button.Content>
                                                         <FontIcon Glyph="" FontSize="15" />
                                                     </Button.Content>

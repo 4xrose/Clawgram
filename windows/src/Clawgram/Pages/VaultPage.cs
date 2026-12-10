@@ -36,15 +36,6 @@ namespace Clawgram.Pages;
 public sealed partial class VaultPage : Page
 {
 	
-	private interface IVaultPage_BindingsScopeConnector
-	{
-		WeakReference Parent { get; set; }
-
-		bool ContainsElement(int connectionId);
-
-		void RegisterForElementConnection(int connectionId, IComponentConnector connector);
-	}
-
 	
 	
 	
