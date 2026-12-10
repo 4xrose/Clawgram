@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.CodeDom.Compiler;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -203,6 +203,11 @@ public sealed partial class ShellPage : Page
 		{
 			return;
 		}
+		if (tag == "transfers")
+		{
+			SetTransfersDrawer(TransfersPanel.Visibility != Visibility.Visible);
+			return;
+		}
 		switch (tag.Length)
 		{
 		default:
@@ -292,6 +297,7 @@ public sealed partial class ShellPage : Page
 			ContentFrame.Navigate(typeof(SettingsPage), null, infoOverride);
 			break;
 		}
+		SetTransfersDrawer(false);
 		_current = tag;
 		_currentParameter = parameter;
 		ContentFrame.BackStack.Clear();
@@ -334,6 +340,9 @@ public sealed partial class ShellPage : Page
 		}
 		bool flag2 = _current == "search";
 		SearchPill.BorderBrush = (flag2 ? Brushes.Resource("ClawgramAccentBrush") : Brushes.Resource("ClawgramLineBrush"));
+		bool drawer = TransfersPanel.Visibility == Visibility.Visible;
+		NavTransfers.Background = (drawer ? Brushes.Resource("ClawgramInkBrush") : new SolidColorBrush(Colors.Transparent));
+		NavTransfers.Foreground = (drawer ? Brushes.Resource("ClawgramOnInkBrush") : Brushes.Resource("ClawgramInk2Brush"));
 	}
 
 	private void ApplyCompact(bool compact)
@@ -493,12 +502,18 @@ public sealed partial class ShellPage : Page
 
 	public void ShowTransfers()
 	{
-		TransfersPanel.Visibility = Visibility.Visible;
+		SetTransfersDrawer(true);
 	}
 
 	private void OnToggleTransfers(object sender, RoutedEventArgs e)
 	{
-		TransfersPanel.Visibility = ((TransfersPanel.Visibility == Visibility.Visible) ? Visibility.Collapsed : Visibility.Visible);
+		SetTransfersDrawer(TransfersPanel.Visibility != Visibility.Visible);
+	}
+
+	private void SetTransfersDrawer(bool open)
+	{
+		TransfersPanel.Visibility = (open ? Visibility.Visible : Visibility.Collapsed);
+		HighlightNav();
 	}
 
 	private void OnClearTransfers(object sender, RoutedEventArgs e)
