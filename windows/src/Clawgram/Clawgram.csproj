@@ -1,0 +1,133 @@
+<Project Sdk="Microsoft.NET.Sdk" InitialTargets="GenerateTelegramSecrets">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>Clawgram</RootNamespace>
+    <AssemblyName>Clawgram</AssemblyName>
+    <AssemblyTitle>Clawgram</AssemblyTitle>
+    <Product>Clawgram</Product>
+    <Company>Axrosen</Company>
+    <Authors>Axrosen</Authors>
+    <Copyright>Copyright (c) 2026 Axrosen</Copyright>
+    <Description>Clawgram - store and browse your files in your own Telegram account. Free and open source.</Description>
+    <Version>2.0.0</Version>
+    <FileVersion>2.0.0.0</FileVersion>
+    <AssemblyVersion>2.0.0.0</AssemblyVersion>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <UseWinUI>true</UseWinUI>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <!-- Default to an unpackaged developer build so `dotnet build` / `dotnet run`
+         work without the MSIX packaging toolchain. Open in Visual Studio, or pass
+         -p:WindowsPackageType=MSIX, to build the packaged Store MSIX. -->
+    <WindowsPackageType Condition="'$(WindowsPackageType)' == ''">None</WindowsPackageType>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- This project ships its own Program.Main (Clawgram/Program.cs);
+         suppress the XAML-compiler generated entry point. -->
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+    <SelfContained>true</SelfContained>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="Assets\**" />
+    <Content Include="Assets\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.6.4" />
+    <PackageReference Include="Microsoft.Windows.AI.MachineLearning" Version="2.4.89" />
+    <PackageReference Include="QRCoder" Version="1.8.1" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
+    <PackageReference Include="tdlib.native.win-x64" Version="1.8.67" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Clawgram.Core\Clawgram.Core.csproj" />
+  </ItemGroup>
+
+  <!--
+    Telegram API credentials are NOT stored in source control.
+    Put them in windows/local.properties (git-ignored):
+
+        TELEGRAM_API_ID=1234567
+        TELEGRAM_API_HASH=0123456789abcdef0123456789abcdef
+
+    The GenerateTelegramSecrets target below compiles them into an internal
+    TelegramSecrets class at build time. Without the file the build still
+    succeeds (empty credentials) and the app shows a "no API credentials"
+    message at launch instead of crashing.
+  -->
+  <PropertyGroup>
+    <LocalPropertiesFile Condition="'$(LocalPropertiesFile)' == ''">$(MSBuildProjectDirectory)\..\..\local.properties</LocalPropertiesFile>
+  </PropertyGroup>
+
+  <UsingTask TaskName="GenerateTelegramSecrets" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <LocalPropertiesPath ParameterType="System.String" Required="true" />
+      <OutputFile ParameterType="System.String" Required="true" />
+      <GeneratedFile ParameterType="System.String" Output="true" />
+    </ParameterGroup>
+    <Task>
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        int apiId = 0;
+        string apiHash = "";
+        if (System.IO.File.Exists(LocalPropertiesPath))
+        {
+            foreach (var raw in System.IO.File.ReadAllLines(LocalPropertiesPath))
+            {
+                var line = raw.Trim();
+                if (line.Length == 0 || line.StartsWith("#") || line.StartsWith(";")) continue;
+                int eq = line.IndexOf('=');
+                if (eq <= 0) continue;
+                var key = line.Substring(0, eq).Trim();
+                var val = line.Substring(eq + 1).Trim().Trim('"');
+                int parsed;
+                if (string.Equals(key, "TELEGRAM_API_ID", System.StringComparison.OrdinalIgnoreCase) && int.TryParse(val, out parsed))
+                    apiId = parsed;
+                else if (string.Equals(key, "TELEGRAM_API_HASH", System.StringComparison.OrdinalIgnoreCase))
+                    apiHash = val;
+            }
+        }
+        var dir = System.IO.Path.GetDirectoryName(OutputFile);
+        if (!string.IsNullOrEmpty(dir) && !System.IO.Directory.Exists(dir))
+            System.IO.Directory.CreateDirectory(dir);
+        var body = "// <auto-generated>\n" +
+                   "// Generated from local.properties by the GenerateTelegramSecrets MSBuild target.\n" +
+                   "// Do not edit or commit.\n" +
+                   "// </auto-generated>\n" +
+                   "namespace Clawgram;\n\n" +
+                   "internal static class TelegramSecrets\n{\n" +
+                   "    public const int ApiId = " + apiId + ";\n" +
+                   "    public const string ApiHash = \"" + apiHash + "\";\n" +
+                   "}\n";
+        System.IO.File.WriteAllText(OutputFile, body);
+        GeneratedFile = OutputFile;
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="GenerateTelegramSecrets" BeforeTargets="BeforeCompile;CoreCompile;MarkupCompilePass1;PrepareForBuild">
+    <PropertyGroup>
+      <_TelegramSecretsFile>$(IntermediateOutputPath)TelegramSecrets.g.cs</_TelegramSecretsFile>
+    </PropertyGroup>
+    <GenerateTelegramSecrets LocalPropertiesPath="$(LocalPropertiesFile)" OutputFile="$(_TelegramSecretsFile)">
+      <Output TaskParameter="GeneratedFile" PropertyName="_TelegramSecretsGenerated" />
+    </GenerateTelegramSecrets>
+    <ItemGroup>
+      <Compile Include="$(_TelegramSecretsGenerated)" />
+      <FileWrites Include="$(_TelegramSecretsGenerated)" />
+    </ItemGroup>
+    <Message Importance="normal" Text="TelegramSecrets generated from '$(LocalPropertiesFile)' -> $(_TelegramSecretsGenerated)" />
+  </Target>
+
+</Project>

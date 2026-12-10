@@ -1,0 +1,463 @@
+<Page
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:Clawgram.ViewModels"
+    xmlns:c="using:Clawgram.Controls"
+    x:Class="Clawgram.Pages.BrowserPage"
+    Background="#00FFFFFF"
+    AllowDrop="True">
+    <Page.Resources>
+        <DataTemplate x:Key="FolderTemplate">
+            <DataTemplate.Template>
+                <Grid
+                    Width="176"
+                    Height="132"
+                    Padding="18"
+                    CornerRadius="24"
+                    Background="{ThemeResource ClawgramCardBrush}"
+                    BorderBrush="{ThemeResource ClawgramHairlineBrush}"
+                    BorderThickness="1">
+                    <Grid.Children>
+                        <c:FolderArt Width="50" Height="41" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                        <Border
+                            Width="24"
+                            Height="24"
+                            CornerRadius="12"
+                            Background="{ThemeResource ClawgramPressedBrush}"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            ToolTipService.ToolTip="Auto sync is on">
+                            <Border.Child>
+                                <FontIcon Glyph="" FontSize="11" Foreground="{ThemeResource ClawgramGreenBrush}" />
+                            </Border.Child>
+                        </Border>
+                        <StackPanel VerticalAlignment="Bottom" Spacing="2">
+                            <StackPanel.Children>
+                                <TextBlock Style="{StaticResource TitleText}" />
+                                <TextBlock Style="{StaticResource CaptionText}" />
+                            </StackPanel.Children>
+                        </StackPanel>
+                    </Grid.Children>
+                </Grid>
+            </DataTemplate.Template>
+        </DataTemplate>
+        <DataTemplate x:Key="FileListTemplate">
+            <DataTemplate.Template>
+                <Grid Padding="10,8,6,8" ColumnSpacing="14" Background="#00FFFFFF">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.Children>
+                        <Grid Width="46" Height="46" CornerRadius="14">
+                            <Grid.Children>
+                                <FontIcon FontSize="19" />
+                                <Image Stretch="UniformToFill" />
+                                <ProgressBar VerticalAlignment="Bottom" Maximum="1" MinHeight="3" />
+                            </Grid.Children>
+                        </Grid>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                            <StackPanel.Children>
+                                <TextBlock Style="{StaticResource TitleText}" FontWeight="Medium" />
+                                <TextBlock Style="{StaticResource CaptionText}" />
+                            </StackPanel.Children>
+                        </StackPanel>
+                        <TextBlock Grid.Column="2" Style="{StaticResource CaptionText}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <Button Grid.Column="3" Style="{StaticResource IconGhostButton}" ToolTipService.ToolTip="Star">
+                            <Button.Content>
+                                <FontIcon FontSize="14" />
+                            </Button.Content>
+                        </Button>
+                    </Grid.Children>
+                </Grid>
+            </DataTemplate.Template>
+        </DataTemplate>
+        <DataTemplate x:Key="FileGridTemplate">
+            <DataTemplate.Template>
+                <StackPanel Width="164" Padding="8" Spacing="8" Background="#00FFFFFF">
+                    <StackPanel.Children>
+                        <Grid Width="148" Height="148" CornerRadius="16">
+                            <Grid.Children>
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
+                                    <StackPanel.Children>
+                                        <FontIcon FontSize="36" />
+                                        <TextBlock FontSize="11" FontWeight="Bold" CharacterSpacing="60" HorizontalAlignment="Center" />
+                                    </StackPanel.Children>
+                                </StackPanel>
+                                <Image Stretch="UniformToFill" />
+                                <Border
+                                    Width="30"
+                                    Height="30"
+                                    CornerRadius="15"
+                                    Background="#73000000"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center">
+                                    <Border.Child>
+                                        <FontIcon Glyph="" FontSize="12" Foreground="#FFFFFFFF" />
+                                    </Border.Child>
+                                </Border>
+                                <Button
+                                    Style="{StaticResource IconGhostButton}"
+                                    Width="30"
+                                    Height="30"
+                                    Margin="6"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Top"
+                                    Background="#59000000"
+                                    ToolTipService.ToolTip="Star">
+                                    <Button.Content>
+                                        <FontIcon FontSize="13" />
+                                    </Button.Content>
+                                </Button>
+                                <ProgressBar VerticalAlignment="Bottom" Maximum="1" MinHeight="3" />
+                            </Grid.Children>
+                        </Grid>
+                        <StackPanel Spacing="2" Padding="2,0">
+                            <StackPanel.Children>
+                                <TextBlock FontSize="13" FontWeight="Medium" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                                <TextBlock Style="{StaticResource CaptionText}" FontSize="11" />
+                            </StackPanel.Children>
+                        </StackPanel>
+                    </StackPanel.Children>
+                </StackPanel>
+            </DataTemplate.Template>
+        </DataTemplate>
+    </Page.Resources>
+    <Page.KeyboardAccelerators>
+        <KeyboardAccelerator Key="F5" />
+        <KeyboardAccelerator Key="Delete" />
+        <KeyboardAccelerator Key="F2" />
+        <KeyboardAccelerator Key="Back" />
+        <KeyboardAccelerator Modifiers="Menu" Key="Up" />
+        <KeyboardAccelerator Key="Enter" />
+        <KeyboardAccelerator Modifiers="Control" Key="U" />
+        <KeyboardAccelerator Modifiers="Control,Shift" Key="N" />
+        <KeyboardAccelerator Modifiers="Control" Key="A" />
+    </Page.KeyboardAccelerators>
+    <Page.Content>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Grid.Children>
+                <StackPanel x:Name="Header" Padding="36,24,36,6" Spacing="14">
+                    <StackPanel.Children>
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.Children>
+                                <Button x:Name="BackButton"
+                                    AutomationProperties.Name="Up"
+                                    Style="{StaticResource IconCircleButton}"
+                                    ToolTipService.ToolTip="Up one level (Backspace)"
+                                    VerticalAlignment="Center"
+                                    Visibility="Collapsed">
+                                    <Button.Content>
+                                        <FontIcon Glyph="" FontSize="14" />
+                                    </Button.Content>
+                                </Button>
+                                <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+                                    <StackPanel.Children>
+                                        <StackPanel Orientation="Horizontal" Spacing="12">
+                                            <StackPanel.Children>
+                                                <c:FolderArt x:Name="TitleArt" Width="36" Height="30" VerticalAlignment="Center" Visibility="Collapsed" />
+                                                <TextBlock x:Name="TitleText" Text="My Cloud" Style="{StaticResource DisplayText}" FontSize="32" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel.Children>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <StackPanel.Children>
+                                                <Ellipse x:Name="SubtitleDot" Width="8" Height="8" Fill="{ThemeResource ClawgramGreenBrush}" VerticalAlignment="Center" />
+                                                <TextBlock x:Name="SubtitleText" Style="{StaticResource CaptionText}" FontSize="13" />
+                                            </StackPanel.Children>
+                                        </StackPanel>
+                                    </StackPanel.Children>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <StackPanel.Children>
+                                        <Button x:Name="SortButton" AutomationProperties.Name="Sort" Style="{StaticResource IconCircleButton}" ToolTipService.ToolTip="Sort">
+                                            <Button.Content>
+                                                <FontIcon Glyph="" FontSize="14" />
+                                            </Button.Content>
+                                            <Button.Flyout>
+                                                <MenuFlyout x:Name="SortMenu" Placement="BottomEdgeAlignedRight">
+                                                    <MenuFlyout.Items>
+                                                        <RadioMenuFlyoutItem x:Name="SortDate" Text="Date" GroupName="sort" Tag="Date" />
+                                                        <RadioMenuFlyoutItem x:Name="SortName" Text="Name" GroupName="sort" Tag="Name" />
+                                                        <RadioMenuFlyoutItem x:Name="SortSize" Text="Size" GroupName="sort" Tag="Size" />
+                                                        <MenuFlyoutSeparator />
+                                                        <RadioMenuFlyoutItem x:Name="SortDesc" Text="Newest / largest / Z–A first" GroupName="dir" Tag="desc" />
+                                                        <RadioMenuFlyoutItem x:Name="SortAsc" Text="Oldest / smallest / A–Z first" GroupName="dir" Tag="asc" />
+                                                    </MenuFlyout.Items>
+                                                </MenuFlyout>
+                                            </Button.Flyout>
+                                        </Button>
+                                        <Button x:Name="ViewButton" AutomationProperties.Name="Grid or list" Style="{StaticResource IconCircleButton}" ToolTipService.ToolTip="Grid / list">
+                                            <Button.Content>
+                                                <FontIcon x:Name="ViewIcon" Glyph="" FontSize="14" />
+                                            </Button.Content>
+                                        </Button>
+                                        <Button x:Name="RefreshButton" AutomationProperties.Name="Sync now" Style="{StaticResource IconCircleButton}" ToolTipService.ToolTip="Sync now (F5)">
+                                            <Button.Content>
+                                                <FontIcon Glyph="" FontSize="14" />
+                                            </Button.Content>
+                                        </Button>
+                                        <Button x:Name="MoreButton" AutomationProperties.Name="More" Style="{StaticResource IconCircleButton}" ToolTipService.ToolTip="More">
+                                            <Button.Content>
+                                                <FontIcon Glyph="" FontSize="14" />
+                                            </Button.Content>
+                                        </Button>
+                                    </StackPanel.Children>
+                                </StackPanel>
+                            </Grid.Children>
+                        </Grid>
+                        <Grid x:Name="ActionRow" ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.Children>
+                                <Button x:Name="UploadButton" AutomationProperties.Name="Upload" Style="{StaticResource InkPillButton}" ToolTipService.ToolTip="Upload (Ctrl+U)">
+                                    <Button.Content>
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <StackPanel.Children>
+                                                <FontIcon Glyph="" FontSize="14" />
+                                                <TextBlock Text="Upload" />
+                                            </StackPanel.Children>
+                                        </StackPanel>
+                                    </Button.Content>
+                                </Button>
+                                <Button x:Name="NewFolderButton" AutomationProperties.Name="New folder" Grid.Column="1" Style="{StaticResource CardPillButton}" ToolTipService.ToolTip="New folder (Ctrl+Shift+N)">
+                                    <Button.Content>
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <StackPanel.Children>
+                                                <FontIcon Glyph="" FontSize="14" />
+                                                <TextBlock Text="New folder" />
+                                            </StackPanel.Children>
+                                        </StackPanel>
+                                    </Button.Content>
+                                </Button>
+                                <ScrollViewer
+                                    Grid.Column="2"
+                                    HorizontalScrollMode="Auto"
+                                    HorizontalScrollBarVisibility="Hidden"
+                                    ScrollViewer.VerticalScrollMode="Disabled"
+                                    Margin="8,0,0,0">
+                                    <ScrollViewer.Content>
+                                        <StackPanel x:Name="CrumbPanel" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" />
+                                    </ScrollViewer.Content>
+                                </ScrollViewer>
+                            </Grid.Children>
+                        </Grid>
+                        <StackPanel x:Name="SearchPanel" Spacing="12" Visibility="Collapsed">
+                            <StackPanel.Children>
+                                <AutoSuggestBox x:Name="SearchBox"
+                                    PlaceholderText="Search every folder by name"
+                                    QueryIcon="Find"
+                                    CornerRadius="100"
+                                    MaxWidth="720"
+                                    HorizontalAlignment="Stretch" />
+                                <StackPanel x:Name="TypeChips" Orientation="Horizontal" Spacing="6" />
+                            </StackPanel.Children>
+                        </StackPanel>
+                        <AutoSuggestBox x:Name="FilterBox"
+                            PlaceholderText="Filter this view"
+                            QueryIcon="Filter"
+                            Visibility="Collapsed"
+                            MaxWidth="360"
+                            HorizontalAlignment="Left" />
+                    </StackPanel.Children>
+                </StackPanel>
+                <StackPanel Grid.Row="1" Padding="36,4,36,6" Spacing="8">
+                    <StackPanel.Children>
+                        <ProgressBar x:Name="LoadingBar" IsIndeterminate="True" Visibility="Collapsed" Background="#00FFFFFF" />
+                        <InfoBar x:Name="Notice" IsOpen="False" IsClosable="True" CornerRadius="14" />
+                    </StackPanel.Children>
+                </StackPanel>
+                <Grid Grid.Row="2">
+                    <Grid.Children>
+                        <ContentControl x:Name="FolderHost" Visibility="Collapsed" HorizontalContentAlignment="Stretch">
+                            <ContentControl.Content>
+                                <StackPanel x:Name="FolderSection" Spacing="12" Margin="0,0,0,18">
+                                    <StackPanel.Children>
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <StackPanel.Children>
+                                                <TextBlock Text="Folders" Style="{StaticResource SectionText}" />
+                                                <TextBlock x:Name="FolderCountText" Style="{StaticResource SectionText}" Opacity="0.45" />
+                                            </StackPanel.Children>
+                                        </StackPanel>
+                                        <GridView x:Name="FolderGrid"
+                                            SelectionMode="None"
+                                            IsItemClickEnabled="True"
+                                            ItemTemplate="{StaticResource FolderTemplate}"
+                                            ItemContainerStyle="{StaticResource CardGridItemStyle}"
+                                            ScrollViewer.VerticalScrollMode="Disabled" />
+                                        <StackPanel x:Name="FilesHeader" Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+                                            <StackPanel.Children>
+                                                <TextBlock Text="Files" Style="{StaticResource SectionText}" />
+                                                <TextBlock x:Name="FileCountText" Style="{StaticResource SectionText}" Opacity="0.45" />
+                                            </StackPanel.Children>
+                                        </StackPanel>
+                                    </StackPanel.Children>
+                                </StackPanel>
+                            </ContentControl.Content>
+                        </ContentControl>
+                        <GridView x:Name="FileGrid"
+                            Padding="28,0,28,28"
+                            SelectionMode="Extended"
+                            IsItemClickEnabled="False"
+                            ItemTemplate="{StaticResource FileGridTemplate}"
+                            ItemContainerStyle="{StaticResource CardGridItemStyle}"
+                            CanDragItems="False" />
+                        <ListView x:Name="FileList"
+                            Padding="28,0,28,28"
+                            SelectionMode="Extended"
+                            Visibility="Collapsed"
+                            ItemTemplate="{StaticResource FileListTemplate}"
+                            ItemContainerStyle="{StaticResource CardListItemStyle}" />
+                        <StackPanel x:Name="Skeleton" Padding="36,8" Spacing="12" Visibility="Collapsed" IsHitTestVisible="False">
+                            <StackPanel.Children>
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <StackPanel.Children>
+                                        <Border Width="176" Height="132" CornerRadius="24" Background="{ThemeResource ClawgramCardBrush}" />
+                                        <Border
+                                            Width="176"
+                                            Height="132"
+                                            CornerRadius="24"
+                                            Background="{ThemeResource ClawgramCardBrush}"
+                                            Opacity="0.8" />
+                                        <Border
+                                            Width="176"
+                                            Height="132"
+                                            CornerRadius="24"
+                                            Background="{ThemeResource ClawgramCardBrush}"
+                                            Opacity="0.6" />
+                                        <Border
+                                            Width="176"
+                                            Height="132"
+                                            CornerRadius="24"
+                                            Background="{ThemeResource ClawgramCardBrush}"
+                                            Opacity="0.4" />
+                                    </StackPanel.Children>
+                                </StackPanel>
+                                <Border Height="62" CornerRadius="18" Background="{ThemeResource ClawgramCardBrush}" />
+                                <Border Height="62" CornerRadius="18" Background="{ThemeResource ClawgramCardBrush}" Opacity="0.75" />
+                                <Border Height="62" CornerRadius="18" Background="{ThemeResource ClawgramCardBrush}" Opacity="0.5" />
+                                <Border Height="62" CornerRadius="18" Background="{ThemeResource ClawgramCardBrush}" Opacity="0.3" />
+                            </StackPanel.Children>
+                        </StackPanel>
+                        <StackPanel x:Name="EmptyState"
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Center"
+                            Spacing="12"
+                            Visibility="Collapsed"
+                            MaxWidth="380">
+                            <StackPanel.Children>
+                                <Border
+                                    Width="76"
+                                    Height="76"
+                                    CornerRadius="38"
+                                    Background="{ThemeResource ClawgramCardBrush}"
+                                    HorizontalAlignment="Center">
+                                    <Border.Child>
+                                        <FontIcon x:Name="EmptyIcon" Glyph="" FontSize="28" Foreground="{ThemeResource ClawgramAccentBrush}" />
+                                    </Border.Child>
+                                </Border>
+                                <TextBlock x:Name="EmptyTitle" Style="{StaticResource HeadlineText}" FontSize="22" HorizontalAlignment="Center" TextAlignment="Center" />
+                                <TextBlock x:Name="EmptyText" Style="{StaticResource BodyText}" TextAlignment="Center" Foreground="{ThemeResource ClawgramMutedBrush}" />
+                                <Button x:Name="EmptyButton" Style="{StaticResource InkPillButton}" Content="Upload files" HorizontalAlignment="Center" Margin="0,8,0,0" />
+                            </StackPanel.Children>
+                        </StackPanel>
+                        <Border x:Name="SelectionBar"
+                            Visibility="Collapsed"
+                            VerticalAlignment="Bottom"
+                            HorizontalAlignment="Center"
+                            Margin="0,0,0,24"
+                            Background="{ThemeResource ClawgramInkBrush}"
+                            CornerRadius="100"
+                            Padding="8,6">
+                            <Border.Child>
+                                <StackPanel Orientation="Horizontal" Spacing="2">
+                                    <StackPanel.Children>
+                                        <Button Style="{StaticResource IconGhostButton}" Foreground="{ThemeResource ClawgramOnInkBrush}" ToolTipService.ToolTip="Clear selection (Esc)">
+                                            <Button.Content>
+                                                <FontIcon Glyph="" FontSize="12" />
+                                            </Button.Content>
+                                        </Button>
+                                        <TextBlock x:Name="SelectionText" Foreground="{ThemeResource ClawgramOnInkBrush}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0,12,0" />
+                                        <Button Style="{StaticResource GhostButton}" Foreground="{ThemeResource ClawgramOnInkBrush}" Content="Select all" />
+                                        <Button Style="{StaticResource GhostButton}" Foreground="{ThemeResource ClawgramOnInkBrush}">
+                                            <Button.Content>
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <StackPanel.Children>
+                                                        <FontIcon Glyph="" FontSize="13" />
+                                                        <TextBlock Text="Download" />
+                                                    </StackPanel.Children>
+                                                </StackPanel>
+                                            </Button.Content>
+                                        </Button>
+                                        <Button Style="{StaticResource GhostButton}" Foreground="{ThemeResource ClawgramOnInkBrush}">
+                                            <Button.Content>
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <StackPanel.Children>
+                                                        <FontIcon Glyph="" FontSize="13" />
+                                                        <TextBlock Text="Star" />
+                                                    </StackPanel.Children>
+                                                </StackPanel>
+                                            </Button.Content>
+                                        </Button>
+                                        <Button Style="{StaticResource GhostButton}" Foreground="{ThemeResource ClawgramOnInkBrush}">
+                                            <Button.Content>
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <StackPanel.Children>
+                                                        <FontIcon Glyph="" FontSize="13" />
+                                                        <TextBlock Text="Move" />
+                                                    </StackPanel.Children>
+                                                </StackPanel>
+                                            </Button.Content>
+                                        </Button>
+                                        <Button Style="{StaticResource GhostButton}" Foreground="{ThemeResource ClawgramRedBrush}">
+                                            <Button.Content>
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <StackPanel.Children>
+                                                        <FontIcon Glyph="" FontSize="13" />
+                                                        <TextBlock Text="Delete" />
+                                                    </StackPanel.Children>
+                                                </StackPanel>
+                                            </Button.Content>
+                                        </Button>
+                                    </StackPanel.Children>
+                                </StackPanel>
+                            </Border.Child>
+                        </Border>
+                    </Grid.Children>
+                </Grid>
+                <Border x:Name="DropOverlay"
+                    Grid.RowSpan="3"
+                    Visibility="Collapsed"
+                    Margin="16"
+                    CornerRadius="24"
+                    BorderBrush="{ThemeResource ClawgramAccentBrush}"
+                    BorderThickness="2"
+                    IsHitTestVisible="False"
+                    Background="#D9010F4E">
+                    <Border.Child>
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12">
+                            <StackPanel.Children>
+                                <FontIcon Glyph="" FontSize="44" Foreground="{ThemeResource ClawgramAccentBrush}" />
+                                <TextBlock x:Name="DropText" Text="Drop to upload" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                            </StackPanel.Children>
+                        </StackPanel>
+                    </Border.Child>
+                </Border>
+            </Grid.Children>
+        </Grid>
+    </Page.Content>
+</Page>

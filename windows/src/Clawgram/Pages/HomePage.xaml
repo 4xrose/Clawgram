@@ -1,0 +1,287 @@
+<Page
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="Clawgram.Pages.HomePage"
+    Background="#00FFFFFF"
+    AllowDrop="True">
+    <Page.Content>
+        <Grid>
+            <Grid.Children>
+                <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled">
+                    <ScrollViewer.Content>
+                        <StackPanel x:Name="Column" HorizontalAlignment="Left" Padding="36,28,36,48" Spacing="28">
+                            <StackPanel.Children>
+                                <Grid ColumnSpacing="16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.Children>
+                                        <StackPanel Spacing="6" VerticalAlignment="Center">
+                                            <StackPanel.Children>
+                                                <TextBlock x:Name="GreetingText" Text="Good evening" FontSize="16" Foreground="{ThemeResource ClawgramMutedBrush}" />
+                                                <TextBlock x:Name="NameText" Text="Clawgram" Style="{StaticResource DisplayText}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                                            </StackPanel.Children>
+                                        </StackPanel>
+                                        <StackPanel x:Name="GreetingActions" Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                            <StackPanel.Children>
+                                                <Button Style="{StaticResource IconCircleButton}" ToolTipService.ToolTip="Refresh (F5)">
+                                                    <Button.Content>
+                                                        <FontIcon Glyph="" FontSize="15" />
+                                                    </Button.Content>
+                                                </Button>
+                                                <Border x:Name="StatusChip"
+                                                    Background="{ThemeResource ClawgramCardBrush}"
+                                                    CornerRadius="100"
+                                                    Padding="12,8"
+                                                    BorderBrush="{ThemeResource ClawgramHairlineBrush}"
+                                                    BorderThickness="1">
+                                                    <Border.Child>
+                                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                                            <StackPanel.Children>
+                                                                <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{ThemeResource ClawgramGreenBrush}" VerticalAlignment="Center" />
+                                                                <TextBlock x:Name="StatusText" Text="Connected" FontSize="13" FontWeight="Medium" />
+                                                            </StackPanel.Children>
+                                                        </StackPanel>
+                                                    </Border.Child>
+                                                </Border>
+                                            </StackPanel.Children>
+                                        </StackPanel>
+                                    </Grid.Children>
+                                </Grid>
+                                <Grid x:Name="Hero" CornerRadius="30" Background="{ThemeResource ClawgramHeroBrush}" Padding="28,26" RowSpacing="18">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition x:Name="HeroTilesCol" Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid.Children>
+                                        <Ellipse
+                                            Grid.ColumnSpan="2"
+                                            Grid.RowSpan="2"
+                                            Width="380"
+                                            Height="380"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Top"
+                                            Margin="0,-190,-120,0"
+                                            Stroke="#14FFFFFF"
+                                            StrokeThickness="40"
+                                            IsHitTestVisible="False" />
+                                        <Ellipse
+                                            Grid.ColumnSpan="2"
+                                            Grid.RowSpan="2"
+                                            Width="220"
+                                            Height="220"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Bottom"
+                                            Margin="0,0,180,-150"
+                                            Stroke="#0DFFFFFF"
+                                            StrokeThickness="26"
+                                            IsHitTestVisible="False" />
+                                        <StackPanel Spacing="14">
+                                            <StackPanel.Children>
+                                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                                    <StackPanel.Children>
+                                                        <Border Width="34" Height="34" CornerRadius="17" Background="{ThemeResource ClawgramAccentBrush}">
+                                                            <Border.Child>
+                                                                <FontIcon Glyph="" FontSize="15" Foreground="#FFFFFFFF" />
+                                                            </Border.Child>
+                                                        </Border>
+                                                        <TextBlock Text="Telegram Cloud" Foreground="#C0FFFFFF" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                    </StackPanel.Children>
+                                                </StackPanel>
+                                                <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,6,0,0">
+                                                    <StackPanel.Children>
+                                                        <TextBlock x:Name="TotalText"
+                                                            Text="–"
+                                                            FontFamily="{ThemeResource ClawgramDisplayFont}"
+                                                            FontSize="58"
+                                                            CharacterSpacing="-50"
+                                                            Foreground="#FFFFFFFF"
+                                                            TextLineBounds="Tight" />
+                                                        <TextBlock
+                                                            Text="files"
+                                                            FontSize="20"
+                                                            Foreground="#C0FFFFFF"
+                                                            VerticalAlignment="Bottom"
+                                                            FontWeight="Medium" />
+                                                    </StackPanel.Children>
+                                                </StackPanel>
+                                                <TextBlock x:Name="HeroDetail" Text="Reading your cloud…" Foreground="#A8FFFFFF" TextWrapping="Wrap" />
+                                                <ProgressBar x:Name="HeroProgress"
+                                                    IsIndeterminate="True"
+                                                    Foreground="#FFFFFFFF"
+                                                    Background="#22FFFFFF"
+                                                    MaxWidth="260"
+                                                    HorizontalAlignment="Left" />
+                                            </StackPanel.Children>
+                                        </StackPanel>
+                                        <StackPanel x:Name="HeroTiles" Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Bottom">
+                                            <StackPanel.Children>
+                                                <Button x:Name="HeroUpload"
+                                                    Style="{StaticResource CardButton}"
+                                                    Background="#1AFFFFFF"
+                                                    BorderBrush="#14FFFFFF"
+                                                    CornerRadius="20"
+                                                    Width="104"
+                                                    Height="96"
+                                                    Padding="14">
+                                                    <Button.Content>
+                                                        <StackPanel Spacing="10">
+                                                            <StackPanel.Children>
+                                                                <FontIcon Glyph="" FontSize="20" Foreground="#FFFFFFFF" HorizontalAlignment="Left" />
+                                                                <TextBlock Text="Upload" Foreground="#FFFFFFFF" FontWeight="SemiBold" />
+                                                            </StackPanel.Children>
+                                                        </StackPanel>
+                                                    </Button.Content>
+                                                </Button>
+                                                <Button
+                                                    Style="{StaticResource CardButton}"
+                                                    Background="#1AFFFFFF"
+                                                    BorderBrush="#14FFFFFF"
+                                                    CornerRadius="20"
+                                                    Width="104"
+                                                    Height="96"
+                                                    Padding="14">
+                                                    <Button.Content>
+                                                        <StackPanel Spacing="10">
+                                                            <StackPanel.Children>
+                                                                <FontIcon Glyph="" FontSize="20" Foreground="#FFFFFFFF" HorizontalAlignment="Left" />
+                                                                <TextBlock Text="Folder" Foreground="#FFFFFFFF" FontWeight="SemiBold" />
+                                                            </StackPanel.Children>
+                                                        </StackPanel>
+                                                    </Button.Content>
+                                                </Button>
+                                                <Button x:Name="HeroSync"
+                                                    Style="{StaticResource CardButton}"
+                                                    Background="#1AFFFFFF"
+                                                    BorderBrush="#14FFFFFF"
+                                                    CornerRadius="20"
+                                                    Width="104"
+                                                    Height="96"
+                                                    Padding="14">
+                                                    <Button.Content>
+                                                        <StackPanel Spacing="10">
+                                                            <StackPanel.Children>
+                                                                <FontIcon Glyph="" FontSize="20" Foreground="#FFFFFFFF" HorizontalAlignment="Left" />
+                                                                <TextBlock x:Name="HeroSyncText" Text="Sync" Foreground="#FFFFFFFF" FontWeight="SemiBold" />
+                                                            </StackPanel.Children>
+                                                        </StackPanel>
+                                                    </Button.Content>
+                                                </Button>
+                                            </StackPanel.Children>
+                                        </StackPanel>
+                                    </Grid.Children>
+                                </Grid>
+                                <StackPanel Spacing="14">
+                                    <StackPanel.Children>
+                                        <Grid>
+                                            <Grid.Children>
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <StackPanel.Children>
+                                                        <TextBlock Text="Folders" Style="{StaticResource SectionText}" />
+                                                        <TextBlock x:Name="FolderCountText" Style="{StaticResource SectionText}" Opacity="0.45" />
+                                                    </StackPanel.Children>
+                                                </StackPanel>
+                                                <HyperlinkButton Content="See all" HorizontalAlignment="Right" Padding="6,2" />
+                                            </Grid.Children>
+                                        </Grid>
+                                        <ScrollViewer
+                                            HorizontalScrollMode="Enabled"
+                                            HorizontalScrollBarVisibility="Auto"
+                                            ScrollViewer.VerticalScrollMode="Disabled"
+                                            VerticalScrollBarVisibility="Disabled"
+                                            Padding="0,0,0,12">
+                                            <ScrollViewer.Content>
+                                                <StackPanel x:Name="FolderRow" Orientation="Horizontal" Spacing="12" />
+                                            </ScrollViewer.Content>
+                                        </ScrollViewer>
+                                    </StackPanel.Children>
+                                </StackPanel>
+                                <Grid x:Name="LowerGrid" ColumnSpacing="20" RowSpacing="28">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition x:Name="LeftCol" Width="5*" />
+                                        <ColumnDefinition x:Name="RightCol" Width="6*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid.Children>
+                                        <StackPanel x:Name="LibraryPanel" Spacing="14">
+                                            <StackPanel.Children>
+                                                <TextBlock Text="Library" Style="{StaticResource SectionText}" />
+                                                <Border Style="{StaticResource CardBorder}" Padding="8" CornerRadius="26">
+                                                    <Border.Child>
+                                                        <StackPanel x:Name="LibraryRows" Spacing="2" />
+                                                    </Border.Child>
+                                                </Border>
+                                                <TextBlock Text="Your cloud by type" Style="{StaticResource SectionText}" Margin="0,14,0,0" />
+                                                <Border Style="{StaticResource CardBorder}" CornerRadius="26">
+                                                    <Border.Child>
+                                                        <StackPanel Spacing="14">
+                                                            <StackPanel.Children>
+                                                                <Grid x:Name="TypeBar" Height="10" CornerRadius="5" Background="{ThemeResource ClawgramPressedBrush}" />
+                                                                <VariableSizedWrapGrid x:Name="TypeChips" Orientation="Horizontal" ItemWidth="150" ItemHeight="46" />
+                                                                <TextBlock x:Name="TotalSizeText" Style="{StaticResource CaptionText}" />
+                                                            </StackPanel.Children>
+                                                        </StackPanel>
+                                                    </Border.Child>
+                                                </Border>
+                                            </StackPanel.Children>
+                                        </StackPanel>
+                                        <StackPanel x:Name="RecentPanel" Grid.Column="1" Spacing="14">
+                                            <StackPanel.Children>
+                                                <Grid>
+                                                    <Grid.Children>
+                                                        <TextBlock Text="Recent in cloud" Style="{StaticResource SectionText}" />
+                                                        <HyperlinkButton Content="See all" HorizontalAlignment="Right" Padding="6,2" />
+                                                    </Grid.Children>
+                                                </Grid>
+                                                <Border Style="{StaticResource CardBorder}" Padding="8" CornerRadius="26">
+                                                    <Border.Child>
+                                                        <StackPanel>
+                                                            <StackPanel.Children>
+                                                                <StackPanel x:Name="RecentRows" Spacing="2" />
+                                                                <StackPanel x:Name="RecentEmpty" Padding="16,28" Spacing="8" Visibility="Collapsed">
+                                                                    <StackPanel.Children>
+                                                                        <TextBlock Text="Nothing yet" Style="{StaticResource TitleText}" HorizontalAlignment="Center" />
+                                                                        <TextBlock Text="Files you upload on any device show up here." Style="{StaticResource CaptionText}" HorizontalAlignment="Center" />
+                                                                    </StackPanel.Children>
+                                                                </StackPanel>
+                                                            </StackPanel.Children>
+                                                        </StackPanel>
+                                                    </Border.Child>
+                                                </Border>
+                                            </StackPanel.Children>
+                                        </StackPanel>
+                                    </Grid.Children>
+                                </Grid>
+                            </StackPanel.Children>
+                        </StackPanel>
+                    </ScrollViewer.Content>
+                </ScrollViewer>
+                <Border x:Name="DropOverlay"
+                    Visibility="Collapsed"
+                    Margin="16"
+                    CornerRadius="24"
+                    BorderBrush="{ThemeResource ClawgramAccentBrush}"
+                    BorderThickness="2"
+                    IsHitTestVisible="False"
+                    Background="#D9010F4E">
+                    <Border.Child>
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12">
+                            <StackPanel.Children>
+                                <FontIcon Glyph="" FontSize="44" Foreground="{ThemeResource ClawgramAccentBrush}" />
+                                <TextBlock Text="Drop to upload to My Cloud" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                            </StackPanel.Children>
+                        </StackPanel>
+                    </Border.Child>
+                </Border>
+            </Grid.Children>
+        </Grid>
+    </Page.Content>
+</Page>

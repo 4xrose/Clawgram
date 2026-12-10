@@ -1,0 +1,47 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+artifacts/
+
+# Visual Studio / Rider / VS Code
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# MSIX / packaging
+AppPackages/
+BundleArtifacts/
+*.appx
+*.appxbundle
+*.msix
+*.msixbundle
+*.appxupload
+*.cer
+*.pfx
+*.p7x
+
+# NuGet
+*.nupkg
+*.snupkg
+project.lock.json
+packages/
+
+# Local / secrets (Telegram API credentials live here, never commit)
+local.properties
+TelegramSecrets.local.*
+*.local.json
+
+# OS noise
+Thumbs.db
+Desktop.ini
+.DS_Store

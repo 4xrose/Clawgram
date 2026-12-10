@@ -1,0 +1,10 @@
+<Project>
+
+  <!-- Keep machine-specific check-out paths out of compiled assemblies so a build
+       can never leak the local directory layout (or a retired folder name). -->
+  <PropertyGroup>
+    <Deterministic>true</Deterministic>
+    <PathMap Condition="'$(PathMap)' == ''">$(MSBuildThisFileDirectory)=/_/</PathMap>
+  </PropertyGroup>
+
+</Project>

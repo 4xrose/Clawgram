@@ -1,0 +1,11 @@
+# Copy this file to `local.properties` (same folder) and fill in your own values.
+# `local.properties` is git-ignored and is the ONLY place the Telegram API
+# credentials live. The build compiles them into an internal `TelegramSecrets`
+# class (see the `GenerateTelegramSecrets` target in
+# src/Clawgram/Clawgram.csproj).
+#
+# Create an application at https://my.telegram.org/apps to obtain an api_id and
+# api_hash. Never commit real values.
+
+TELEGRAM_API_ID=0
+TELEGRAM_API_HASH=00000000000000000000000000000000

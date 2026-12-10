@@ -1,0 +1,204 @@
+<Page xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Clawgram.Pages.AutoSyncPage" Background="#00FFFFFF">
+    <Page.Content>
+        <ScrollViewer>
+            <ScrollViewer.Content>
+                <StackPanel x:Name="Column" MaxWidth="980" Padding="36,28,36,48" Spacing="24">
+                    <StackPanel.Children>
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.Children>
+                                <StackPanel Spacing="6">
+                                    <StackPanel.Children>
+                                        <TextBlock Text="Auto sync" Style="{StaticResource DisplayText}" FontSize="32" />
+                                        <TextBlock
+                                            Style="{StaticResource BodyText}"
+                                            Foreground="{ThemeResource ClawgramMutedBrush}"
+                                            MaxWidth="620"
+                                            HorizontalAlignment="Left"
+                                            Text="Pick folders on this PC and Clawgram backs up every new file to your Telegram cloud automatically - photos from your camera, screenshots, documents, anything." />
+                                    </StackPanel.Children>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                                    <StackPanel.Children>
+                                        <Button x:Name="SyncNowButton" AutomationProperties.Name="Sync now" Style="{StaticResource CardPillButton}">
+                                            <Button.Content>
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <StackPanel.Children>
+                                                        <FontIcon Glyph="" FontSize="13" />
+                                                        <TextBlock Text="Sync now" />
+                                                    </StackPanel.Children>
+                                                </StackPanel>
+                                            </Button.Content>
+                                        </Button>
+                                        <Button x:Name="AddButton" AutomationProperties.Name="Add a folder" Style="{StaticResource InkPillButton}">
+                                            <Button.Content>
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <StackPanel.Children>
+                                                        <FontIcon Glyph="" FontSize="13" />
+                                                        <TextBlock Text="Add a folder" />
+                                                    </StackPanel.Children>
+                                                </StackPanel>
+                                            </Button.Content>
+                                        </Button>
+                                    </StackPanel.Children>
+                                </StackPanel>
+                            </Grid.Children>
+                        </Grid>
+                        <Grid x:Name="ProGate"
+                            CornerRadius="28"
+                            Background="{ThemeResource ClawgramHeroBrush}"
+                            Padding="28"
+                            ColumnSpacing="24"
+                            Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.Children>
+                                <StackPanel Spacing="10">
+                                    <StackPanel.Children>
+                                        <Border Background="#26FFFFFF" CornerRadius="100" Padding="10,4" HorizontalAlignment="Left">
+                                            <Border.Child>
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <StackPanel.Children>
+                                                        <FontIcon Glyph="" FontSize="11" Foreground="{ThemeResource ClawgramGoldBrush}" />
+                                                        <TextBlock
+                                                            Text="CLAWGRAM FREE"
+                                                            FontSize="11"
+                                                            FontWeight="Bold"
+                                                            CharacterSpacing="60"
+                                                            Foreground="#FFFFFFFF" />
+                                                    </StackPanel.Children>
+                                                </StackPanel>
+                                            </Border.Child>
+                                        </Border>
+                                        <TextBlock
+                                            Text="Automatic backup, now free"
+                                            FontFamily="{ThemeResource ClawgramDisplayFont}"
+                                            FontSize="26"
+                                            CharacterSpacing="-30"
+                                            Foreground="#FFFFFFFF" />
+                                        <TextBlock
+                                            TextWrapping="Wrap"
+                                            Foreground="#C0FFFFFF"
+                                            MaxWidth="520"
+                                            HorizontalAlignment="Left"
+                                            Text="Clawgram Pro keeps your chosen PC folders backed up to the cloud. You can set folders up now - they start syncing the moment Pro is active." />
+                                    </StackPanel.Children>
+                                </StackPanel>
+                                <Button
+                                    Grid.Column="1"
+                                    Style="{StaticResource InkPillButton}"
+                                    Background="#FFFFFFFF"
+                                    Foreground="#FF010F4E"
+                                    VerticalAlignment="Center"
+                                    Content="See Pro" />
+                            </Grid.Children>
+                        </Grid>
+                        <Grid x:Name="StatusCard"
+                            CornerRadius="24"
+                            Background="{ThemeResource ClawgramCardBrush}"
+                            BorderBrush="{ThemeResource ClawgramHairlineBrush}"
+                            BorderThickness="1"
+                            Padding="20"
+                            ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.Children>
+                                <Grid Width="48" Height="48">
+                                    <Grid.Children>
+                                        <Ellipse x:Name="StatusHalo" Fill="#242FB463" />
+                                        <FontIcon x:Name="StatusIcon" Glyph="" FontSize="20" Foreground="{ThemeResource ClawgramGreenBrush}" />
+                                        <ProgressRing x:Name="StatusRing" Width="48" Height="48" IsActive="False" />
+                                    </Grid.Children>
+                                </Grid>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+                                    <StackPanel.Children>
+                                        <TextBlock x:Name="StatusTitle" Text="Up to date" Style="{StaticResource TitleText}" FontSize="16" />
+                                        <TextBlock x:Name="StatusDetail" Style="{StaticResource CaptionText}" FontSize="13" TextWrapping="Wrap" TextTrimming="None" />
+                                    </StackPanel.Children>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="4" HorizontalAlignment="Right">
+                                    <StackPanel.Children>
+                                        <TextBlock Text="Check every" Style="{StaticResource CaptionText}" HorizontalAlignment="Right" />
+                                        <ComboBox x:Name="IntervalBox" MinWidth="140" CornerRadius="10">
+                                            <ComboBox.Items>
+                                                <ComboBoxItem Content="5 minutes" Tag="5" />
+                                                <ComboBoxItem Content="15 minutes" Tag="15" />
+                                                <ComboBoxItem Content="30 minutes" Tag="30" />
+                                                <ComboBoxItem Content="1 hour" Tag="60" />
+                                                <ComboBoxItem Content="6 hours" Tag="360" />
+                                            </ComboBox.Items>
+                                        </ComboBox>
+                                    </StackPanel.Children>
+                                </StackPanel>
+                            </Grid.Children>
+                        </Grid>
+                        <StackPanel Spacing="12">
+                            <StackPanel.Children>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <StackPanel.Children>
+                                        <TextBlock Text="Synced folders" Style="{StaticResource SectionText}" />
+                                        <TextBlock x:Name="PairCount" Style="{StaticResource SectionText}" Opacity="0.45" />
+                                    </StackPanel.Children>
+                                </StackPanel>
+                                <StackPanel x:Name="PairList" Spacing="10" />
+                                <Border x:Name="EmptyCard" CornerRadius="24" BorderBrush="{ThemeResource ClawgramLineBrush}" BorderThickness="1.5" Padding="32">
+                                    <Border.Child>
+                                        <StackPanel Spacing="12" HorizontalAlignment="Center" MaxWidth="440">
+                                            <StackPanel.Children>
+                                                <Border
+                                                    Width="68"
+                                                    Height="68"
+                                                    CornerRadius="34"
+                                                    Background="{ThemeResource ClawgramCardBrush}"
+                                                    HorizontalAlignment="Center">
+                                                    <Border.Child>
+                                                        <FontIcon Glyph="" FontSize="26" Foreground="{ThemeResource ClawgramAccentBrush}" />
+                                                    </Border.Child>
+                                                </Border>
+                                                <TextBlock Text="No folders syncing yet" Style="{StaticResource HeadlineText}" FontSize="20" HorizontalAlignment="Center" />
+                                                <TextBlock Style="{StaticResource BodyText}" TextAlignment="Center" Foreground="{ThemeResource ClawgramMutedBrush}" Text="Add a folder such as Pictures, Screenshots or Documents. New files upload to the cloud folder you choose." />
+                                                <Button Style="{StaticResource InkPillButton}" Content="Add a folder" HorizontalAlignment="Center" Margin="0,6,0,0" />
+                                            </StackPanel.Children>
+                                        </StackPanel>
+                                    </Border.Child>
+                                </Border>
+                            </StackPanel.Children>
+                        </StackPanel>
+                        <StackPanel x:Name="QuickPanel" Spacing="12">
+                            <StackPanel.Children>
+                                <TextBlock Text="Popular folders" Style="{StaticResource SectionText}" />
+                                <VariableSizedWrapGrid x:Name="QuickGrid" Orientation="Horizontal" ItemWidth="228" ItemHeight="84" />
+                            </StackPanel.Children>
+                        </StackPanel>
+                        <Border Style="{StaticResource CardBorder}">
+                            <Border.Child>
+                                <StackPanel Spacing="12">
+                                    <StackPanel.Children>
+                                        <TextBlock Text="How auto sync works" Style="{StaticResource TitleText}" FontSize="15" />
+                                        <StackPanel Spacing="8">
+                                            <StackPanel.Children>
+                                                <TextBlock Style="{StaticResource BodyText}" Text="•  One way: files are copied up to your Telegram cloud. Deleting a file on this PC never deletes it from the cloud." />
+                                                <TextBlock Style="{StaticResource BodyText}" Text="•  New and changed files are picked up within seconds while Clawgram is running, and on every scheduled check." />
+                                                <TextBlock Style="{StaticResource BodyText}" Text="•  Files already in the cloud folder are skipped, so nothing is uploaded twice. Sub-folders keep their structure." />
+                                                <TextBlock Style="{StaticResource BodyText}" Text="•  Temporary, hidden and system files are ignored. A file that's still being written waits until it's finished." />
+                                                <TextBlock x:Name="BackgroundNote" Style="{StaticResource BodyText}" Text="•  Closing the window keeps Clawgram syncing in the background (change this in Settings)." />
+                                            </StackPanel.Children>
+                                        </StackPanel>
+                                    </StackPanel.Children>
+                                </StackPanel>
+                            </Border.Child>
+                        </Border>
+                    </StackPanel.Children>
+                </StackPanel>
+            </ScrollViewer.Content>
+        </ScrollViewer>
+    </Page.Content>
+</Page>
