@@ -1,4 +1,4 @@
-<Page xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Clawgram.Pages.AutoSyncPage" Background="#00FFFFFF">
+﻿<Page xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Clawgram.Pages.AutoSyncPage" Background="#00FFFFFF">
     <Page.Content>
         <ScrollViewer>
             <ScrollViewer.Content>
@@ -23,7 +23,7 @@
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
                                     <StackPanel.Children>
-                                        <Button x:Name="SyncNowButton" AutomationProperties.Name="Sync now" Style="{StaticResource CardPillButton}">
+                                        <Button x:Name="SyncNowButton" AutomationProperties.Name="Sync now" Style="{StaticResource CardPillButton}" Click="OnSyncNow">
                                             <Button.Content>
                                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                                     <StackPanel.Children>
@@ -33,7 +33,7 @@
                                                 </StackPanel>
                                             </Button.Content>
                                         </Button>
-                                        <Button x:Name="AddButton" AutomationProperties.Name="Add a folder" Style="{StaticResource InkPillButton}">
+                                        <Button x:Name="AddButton" AutomationProperties.Name="Add a folder" Style="{StaticResource InkPillButton}" Click="OnAdd">
                                             <Button.Content>
                                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                                     <StackPanel.Children>
@@ -127,7 +127,7 @@
                                 <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="4" HorizontalAlignment="Right">
                                     <StackPanel.Children>
                                         <TextBlock Text="Check every" Style="{StaticResource CaptionText}" HorizontalAlignment="Right" />
-                                        <ComboBox x:Name="IntervalBox" MinWidth="140" CornerRadius="10">
+                                        <ComboBox x:Name="IntervalBox" MinWidth="140" CornerRadius="10" SelectionChanged="OnIntervalChanged">
                                             <ComboBox.Items>
                                                 <ComboBoxItem Content="5 minutes" Tag="5" />
                                                 <ComboBoxItem Content="15 minutes" Tag="15" />

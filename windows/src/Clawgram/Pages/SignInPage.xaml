@@ -1,4 +1,4 @@
-<Page xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Clawgram.Pages.SignInPage" Background="{ThemeResource ClawgramBgBrush}">
+﻿<Page xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Clawgram.Pages.SignInPage" Background="{ThemeResource ClawgramBgBrush}">
     <Page.Content>
         <Grid>
             <Grid.ColumnDefinitions>
@@ -52,9 +52,9 @@
                                     <StackPanel.Children>
                                         <TextBlock Text="Sign in to Telegram" Style="{StaticResource SubtitleTextBlockStyle}" />
                                         <TextBlock Text="Enter the phone number of your Telegram account, with the country code." TextWrapping="Wrap" Foreground="{ThemeResource ClawgramMutedBrush}" />
-                                        <TextBox x:Name="PhoneBox" Header="Phone number" PlaceholderText="+1 555 123 4567" InputScope="TelephoneNumber" />
-                                        <Button x:Name="PhoneButton" Content="Continue" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch" />
-                                        <HyperlinkButton Content="Sign in with a QR code instead" HorizontalAlignment="Center" />
+                                        <TextBox x:Name="PhoneBox" Header="Phone number" PlaceholderText="+1 555 123 4567" InputScope="TelephoneNumber"  KeyDown="OnPhoneKeyDown"/>
+                                        <Button x:Name="PhoneButton" Content="Continue" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch"  Click="OnSubmitPhone"/>
+                                        <HyperlinkButton Content="Sign in with a QR code instead" HorizontalAlignment="Center" Click="OnUseQr" />
                                     </StackPanel.Children>
                                 </StackPanel>
                                 <StackPanel x:Name="QrStep" Spacing="14" Visibility="Collapsed">
@@ -66,19 +66,19 @@
                                                 <Image x:Name="QrImage" Width="220" Height="220" />
                                             </Border.Child>
                                         </Border>
-                                        <HyperlinkButton Content="Use a phone number instead" HorizontalAlignment="Center" />
+                                        <HyperlinkButton Content="Use a phone number instead" HorizontalAlignment="Center" Click="OnUsePhone" />
                                     </StackPanel.Children>
                                 </StackPanel>
                                 <StackPanel x:Name="CodeStep" Spacing="14" Visibility="Collapsed">
                                     <StackPanel.Children>
                                         <TextBlock Text="Enter the code" Style="{StaticResource SubtitleTextBlockStyle}" />
                                         <TextBlock x:Name="CodeHint" TextWrapping="Wrap" Foreground="{ThemeResource ClawgramMutedBrush}" />
-                                        <TextBox x:Name="CodeBox" Header="Login code" InputScope="Number" />
-                                        <Button x:Name="CodeButton" Content="Verify" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch" />
+                                        <TextBox x:Name="CodeBox" Header="Login code" InputScope="Number"  KeyDown="OnCodeKeyDown"/>
+                                        <Button x:Name="CodeButton" Content="Verify" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch"  Click="OnSubmitCode"/>
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
                                             <StackPanel.Children>
-                                                <HyperlinkButton Content="Send the code again" />
-                                                <HyperlinkButton Content="Change number" />
+                                                <HyperlinkButton Content="Send the code again" Click="OnResend" />
+                                                <HyperlinkButton Content="Change number" Click="OnChangeNumber" />
                                             </StackPanel.Children>
                                         </StackPanel>
                                     </StackPanel.Children>
@@ -87,16 +87,16 @@
                                     <StackPanel.Children>
                                         <TextBlock Text="Two-step verification" Style="{StaticResource SubtitleTextBlockStyle}" />
                                         <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource ClawgramMutedBrush}" Text="Your account is protected with a cloud password." />
-                                        <PasswordBox x:Name="PasswordBox" Header="Cloud password" />
+                                        <PasswordBox x:Name="PasswordBox" Header="Cloud password"  KeyDown="OnPasswordKeyDown"/>
                                         <TextBlock x:Name="PasswordHint" Foreground="{ThemeResource ClawgramMutedBrush}" Visibility="Collapsed" />
-                                        <Button x:Name="PasswordButton" Content="Sign in" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch" />
+                                        <Button x:Name="PasswordButton" Content="Sign in" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch"  Click="OnSubmitPassword"/>
                                     </StackPanel.Children>
                                 </StackPanel>
                                 <StackPanel x:Name="OtherStep" Spacing="14" Visibility="Collapsed">
                                     <StackPanel.Children>
                                         <TextBlock Text="Finish in the Telegram app" Style="{StaticResource SubtitleTextBlockStyle}" />
                                         <TextBlock x:Name="OtherText" TextWrapping="Wrap" Foreground="{ThemeResource ClawgramMutedBrush}" />
-                                        <HyperlinkButton Content="Start again" HorizontalAlignment="Center" />
+                                        <HyperlinkButton Content="Start again" HorizontalAlignment="Center" Click="OnChangeNumber" />
                                     </StackPanel.Children>
                                 </StackPanel>
                                 <ProgressBar x:Name="Busy" IsIndeterminate="True" Visibility="Collapsed" />

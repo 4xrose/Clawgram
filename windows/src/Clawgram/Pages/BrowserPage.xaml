@@ -1,11 +1,11 @@
-<Page
+﻿<Page
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:vm="using:Clawgram.ViewModels"
     xmlns:c="using:Clawgram.Controls"
     x:Class="Clawgram.Pages.BrowserPage"
     Background="#00FFFFFF"
-    AllowDrop="True">
+    AllowDrop="True" DragOver="OnDragOver" Drop="OnDrop" DragLeave="OnDragLeave">
     <Page.Resources>
         <DataTemplate x:Key="FolderTemplate">
             <DataTemplate.Template>
@@ -158,7 +158,7 @@
                                     Style="{StaticResource IconCircleButton}"
                                     ToolTipService.ToolTip="Up one level (Backspace)"
                                     VerticalAlignment="Center"
-                                    Visibility="Collapsed">
+                                    Visibility="Collapsed" Click="OnUp">
                                     <Button.Content>
                                         <FontIcon Glyph="" FontSize="14" />
                                     </Button.Content>
@@ -181,34 +181,34 @@
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                                     <StackPanel.Children>
-                                        <Button x:Name="SortButton" AutomationProperties.Name="Sort" Style="{StaticResource IconCircleButton}" ToolTipService.ToolTip="Sort">
+                                        <Button x:Name="SortButton" AutomationProperties.Name="Sort" Style="{StaticResource IconCircleButton}" ToolTipService.ToolTip="Sort" Click="OnSortClick">
                                             <Button.Content>
                                                 <FontIcon Glyph="" FontSize="14" />
                                             </Button.Content>
                                             <Button.Flyout>
                                                 <MenuFlyout x:Name="SortMenu" Placement="BottomEdgeAlignedRight">
                                                     <MenuFlyout.Items>
-                                                        <RadioMenuFlyoutItem x:Name="SortDate" Text="Date" GroupName="sort" Tag="Date" />
-                                                        <RadioMenuFlyoutItem x:Name="SortName" Text="Name" GroupName="sort" Tag="Name" />
-                                                        <RadioMenuFlyoutItem x:Name="SortSize" Text="Size" GroupName="sort" Tag="Size" />
+                                                        <RadioMenuFlyoutItem x:Name="SortDate" Text="Date" GroupName="sort" Tag="Date"  Click="OnSortClick"/>
+                                                        <RadioMenuFlyoutItem x:Name="SortName" Text="Name" GroupName="sort" Tag="Name"  Click="OnSortClick"/>
+                                                        <RadioMenuFlyoutItem x:Name="SortSize" Text="Size" GroupName="sort" Tag="Size"  Click="OnSortClick"/>
                                                         <MenuFlyoutSeparator />
-                                                        <RadioMenuFlyoutItem x:Name="SortDesc" Text="Newest / largest / Z–A first" GroupName="dir" Tag="desc" />
-                                                        <RadioMenuFlyoutItem x:Name="SortAsc" Text="Oldest / smallest / A–Z first" GroupName="dir" Tag="asc" />
+                                                        <RadioMenuFlyoutItem x:Name="SortDesc" Text="Newest / largest / Z–A first" GroupName="dir" Tag="desc"  Click="OnSortDirClick"/>
+                                                        <RadioMenuFlyoutItem x:Name="SortAsc" Text="Oldest / smallest / A–Z first" GroupName="dir" Tag="asc"  Click="OnSortDirClick"/>
                                                     </MenuFlyout.Items>
                                                 </MenuFlyout>
                                             </Button.Flyout>
                                         </Button>
-                                        <Button x:Name="ViewButton" AutomationProperties.Name="Grid or list" Style="{StaticResource IconCircleButton}" ToolTipService.ToolTip="Grid / list">
+                                        <Button x:Name="ViewButton" AutomationProperties.Name="Grid or list" Style="{StaticResource IconCircleButton}" ToolTipService.ToolTip="Grid / list" Click="OnToggleView">
                                             <Button.Content>
                                                 <FontIcon x:Name="ViewIcon" Glyph="" FontSize="14" />
                                             </Button.Content>
                                         </Button>
-                                        <Button x:Name="RefreshButton" AutomationProperties.Name="Sync now" Style="{StaticResource IconCircleButton}" ToolTipService.ToolTip="Sync now (F5)">
+                                        <Button x:Name="RefreshButton" AutomationProperties.Name="Sync now" Style="{StaticResource IconCircleButton}" ToolTipService.ToolTip="Sync now (F5)" Click="OnRefresh">
                                             <Button.Content>
                                                 <FontIcon Glyph="" FontSize="14" />
                                             </Button.Content>
                                         </Button>
-                                        <Button x:Name="MoreButton" AutomationProperties.Name="More" Style="{StaticResource IconCircleButton}" ToolTipService.ToolTip="More">
+                                        <Button x:Name="MoreButton" AutomationProperties.Name="More" Style="{StaticResource IconCircleButton}" ToolTipService.ToolTip="More" Click="OnMore">
                                             <Button.Content>
                                                 <FontIcon Glyph="" FontSize="14" />
                                             </Button.Content>
@@ -224,7 +224,7 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <Grid.Children>
-                                <Button x:Name="UploadButton" AutomationProperties.Name="Upload" Style="{StaticResource InkPillButton}" ToolTipService.ToolTip="Upload (Ctrl+U)">
+                                <Button x:Name="UploadButton" AutomationProperties.Name="Upload" Style="{StaticResource InkPillButton}" ToolTipService.ToolTip="Upload (Ctrl+U)" Click="OnUpload">
                                     <Button.Content>
                                         <StackPanel Orientation="Horizontal" Spacing="8">
                                             <StackPanel.Children>
@@ -234,7 +234,7 @@
                                         </StackPanel>
                                     </Button.Content>
                                 </Button>
-                                <Button x:Name="NewFolderButton" AutomationProperties.Name="New folder" Grid.Column="1" Style="{StaticResource CardPillButton}" ToolTipService.ToolTip="New folder (Ctrl+Shift+N)">
+                                <Button x:Name="NewFolderButton" AutomationProperties.Name="New folder" Grid.Column="1" Style="{StaticResource CardPillButton}" ToolTipService.ToolTip="New folder (Ctrl+Shift+N)" Click="OnNewFolder">
                                     <Button.Content>
                                         <StackPanel Orientation="Horizontal" Spacing="8">
                                             <StackPanel.Children>
@@ -298,7 +298,7 @@
                                             IsItemClickEnabled="True"
                                             ItemTemplate="{StaticResource FolderTemplate}"
                                             ItemContainerStyle="{StaticResource CardGridItemStyle}"
-                                            ScrollViewer.VerticalScrollMode="Disabled" />
+                                            ScrollViewer.VerticalScrollMode="Disabled"  RightTapped="OnFolderRightTapped" ItemClick="OnFolderClick"/>
                                         <StackPanel x:Name="FilesHeader" Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
                                             <StackPanel.Children>
                                                 <TextBlock Text="Files" Style="{StaticResource SectionText}" />
@@ -315,13 +315,13 @@
                             IsItemClickEnabled="False"
                             ItemTemplate="{StaticResource FileGridTemplate}"
                             ItemContainerStyle="{StaticResource CardGridItemStyle}"
-                            CanDragItems="False" />
+                            CanDragItems="False"  SelectionChanged="OnFileSelectionChanged"/>
                         <ListView x:Name="FileList"
                             Padding="28,0,28,28"
                             SelectionMode="Extended"
                             Visibility="Collapsed"
                             ItemTemplate="{StaticResource FileListTemplate}"
-                            ItemContainerStyle="{StaticResource CardListItemStyle}" />
+                            ItemContainerStyle="{StaticResource CardListItemStyle}"  RightTapped="OnFileRightTapped" KeyDown="OnFileKeyDown" DoubleTapped="OnFileDoubleTapped" SelectionChanged="OnFileSelectionChanged"/>
                         <StackPanel x:Name="Skeleton" Padding="36,8" Spacing="12" Visibility="Collapsed" IsHitTestVisible="False">
                             <StackPanel.Children>
                                 <StackPanel Orientation="Horizontal" Spacing="12">
@@ -386,14 +386,14 @@
                             <Border.Child>
                                 <StackPanel Orientation="Horizontal" Spacing="2">
                                     <StackPanel.Children>
-                                        <Button Style="{StaticResource IconGhostButton}" Foreground="{ThemeResource ClawgramOnInkBrush}" ToolTipService.ToolTip="Clear selection (Esc)">
+                                        <Button Style="{StaticResource IconGhostButton}" Foreground="{ThemeResource ClawgramOnInkBrush}" ToolTipService.ToolTip="Clear selection (Esc)" Click="OnClearSelection">
                                             <Button.Content>
                                                 <FontIcon Glyph="" FontSize="12" />
                                             </Button.Content>
                                         </Button>
                                         <TextBlock x:Name="SelectionText" Foreground="{ThemeResource ClawgramOnInkBrush}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0,12,0" />
-                                        <Button Style="{StaticResource GhostButton}" Foreground="{ThemeResource ClawgramOnInkBrush}" Content="Select all" />
-                                        <Button Style="{StaticResource GhostButton}" Foreground="{ThemeResource ClawgramOnInkBrush}">
+                                        <Button Style="{StaticResource GhostButton}" Foreground="{ThemeResource ClawgramOnInkBrush}" Content="Select all" Click="OnSelectAll"/>
+                                        <Button Style="{StaticResource GhostButton}" Foreground="{ThemeResource ClawgramOnInkBrush}" Click="OnDownloadSelected">
                                             <Button.Content>
                                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                                     <StackPanel.Children>
@@ -403,7 +403,7 @@
                                                 </StackPanel>
                                             </Button.Content>
                                         </Button>
-                                        <Button Style="{StaticResource GhostButton}" Foreground="{ThemeResource ClawgramOnInkBrush}">
+                                        <Button Style="{StaticResource GhostButton}" Foreground="{ThemeResource ClawgramOnInkBrush}" Click="OnStarSelected">
                                             <Button.Content>
                                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                                     <StackPanel.Children>
@@ -413,7 +413,7 @@
                                                 </StackPanel>
                                             </Button.Content>
                                         </Button>
-                                        <Button Style="{StaticResource GhostButton}" Foreground="{ThemeResource ClawgramOnInkBrush}">
+                                        <Button Style="{StaticResource GhostButton}" Foreground="{ThemeResource ClawgramOnInkBrush}" Click="OnMoveSelected">
                                             <Button.Content>
                                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                                     <StackPanel.Children>
@@ -423,7 +423,7 @@
                                                 </StackPanel>
                                             </Button.Content>
                                         </Button>
-                                        <Button Style="{StaticResource GhostButton}" Foreground="{ThemeResource ClawgramRedBrush}">
+                                        <Button Style="{StaticResource GhostButton}" Foreground="{ThemeResource ClawgramRedBrush}" Click="OnDeleteSelected">
                                             <Button.Content>
                                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                                     <StackPanel.Children>

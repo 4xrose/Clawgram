@@ -1,9 +1,9 @@
-<Page
+﻿<Page
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     x:Class="Clawgram.Pages.HomePage"
     Background="#00FFFFFF"
-    AllowDrop="True">
+    AllowDrop="True" DragOver="OnDragOver" Drop="OnDrop" DragLeave="OnDragLeave">
     <Page.Content>
         <Grid>
             <Grid.Children>
@@ -128,7 +128,7 @@
                                                     CornerRadius="20"
                                                     Width="104"
                                                     Height="96"
-                                                    Padding="14">
+                                                    Padding="14" Click="OnUpload">
                                                     <Button.Content>
                                                         <StackPanel Spacing="10">
                                                             <StackPanel.Children>
@@ -145,7 +145,7 @@
                                                     CornerRadius="20"
                                                     Width="104"
                                                     Height="96"
-                                                    Padding="14">
+                                                    Padding="14" Click="OnNewFolder">
                                                     <Button.Content>
                                                         <StackPanel Spacing="10">
                                                             <StackPanel.Children>
@@ -162,7 +162,7 @@
                                                     CornerRadius="20"
                                                     Width="104"
                                                     Height="96"
-                                                    Padding="14">
+                                                    Padding="14" Click="OnSync">
                                                     <Button.Content>
                                                         <StackPanel Spacing="10">
                                                             <StackPanel.Children>
@@ -186,7 +186,7 @@
                                                         <TextBlock x:Name="FolderCountText" Style="{StaticResource SectionText}" Opacity="0.45" />
                                                     </StackPanel.Children>
                                                 </StackPanel>
-                                                <HyperlinkButton Content="See all" HorizontalAlignment="Right" Padding="6,2" />
+                                                <HyperlinkButton Content="See all" HorizontalAlignment="Right" Padding="6,2"  Click="OnSeeAllFolders"/>
                                             </Grid.Children>
                                         </Grid>
                                         <ScrollViewer
@@ -238,7 +238,7 @@
                                                 <Grid>
                                                     <Grid.Children>
                                                         <TextBlock Text="Recent in cloud" Style="{StaticResource SectionText}" />
-                                                        <HyperlinkButton Content="See all" HorizontalAlignment="Right" Padding="6,2" />
+                                                        <HyperlinkButton Content="See all" HorizontalAlignment="Right" Padding="6,2"  Click="OnSeeAllRecent"/>
                                                     </Grid.Children>
                                                 </Grid>
                                                 <Border Style="{StaticResource CardBorder}" Padding="8" CornerRadius="26">

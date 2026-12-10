@@ -1,4 +1,4 @@
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Clawgram.MainWindow" Title="Clawgram">
+﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Clawgram.MainWindow" Title="Clawgram">
     <Window.SystemBackdrop>
         <MicaBackdrop Kind="BaseAlt" />
     </Window.SystemBackdrop>
@@ -44,7 +44,7 @@
                                 <Image Source="ms-appx:///Assets/Logo.png" Width="76" Height="76" />
                                 <TextBlock Text="Clawgram is locked" Style="{StaticResource SubtitleTextBlockStyle}" HorizontalAlignment="Center" />
                                 <TextBlock x:Name="LockDetail" Text="Your files stay hidden until you unlock. Transfers and auto sync keep running." TextWrapping="Wrap" TextAlignment="Center" Foreground="{ThemeResource ClawgramMutedBrush}" />
-                                <Button x:Name="UnlockButton" Style="{StaticResource InkPillButton}" HorizontalAlignment="Center" Padding="22,10">
+                                <Button x:Name="UnlockButton" Style="{StaticResource InkPillButton}" HorizontalAlignment="Center" Padding="22,10" Click="OnUnlockClick">
                                     <Button.Content>
                                         <StackPanel Orientation="Horizontal" Spacing="10">
                                             <StackPanel.Children>
