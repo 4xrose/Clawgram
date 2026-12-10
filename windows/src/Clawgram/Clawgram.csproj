@@ -12,9 +12,9 @@
     <Authors>Axrosen</Authors>
     <Copyright>Copyright (c) 2026 Axrosen</Copyright>
     <Description>Clawgram - store and browse your files in your own Telegram account. Free and open source.</Description>
-    <Version>2.0.1</Version>
-    <FileVersion>2.0.1.0</FileVersion>
-    <AssemblyVersion>2.0.1.0</AssemblyVersion>
+    <Version>2.0.2</Version>
+    <FileVersion>2.0.2.0</FileVersion>
+    <AssemblyVersion>2.0.2.0</AssemblyVersion>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <Platforms>x64</Platforms>

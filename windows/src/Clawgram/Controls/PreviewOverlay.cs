@@ -46,22 +46,6 @@ public sealed class PreviewOverlay : Grid
 		VerticalAlignment = VerticalAlignment.Center
 	};
 
-	private readonly ProgressBar _progress = new ProgressBar
-	{
-		Maximum = 1.0,
-		Width = 260.0,
-		HorizontalAlignment = HorizontalAlignment.Center
-	};
-
-	private readonly TextBlock _status = new TextBlock
-	{
-		Foreground = Brushes.Solid("#B3FFFFFF"),
-		HorizontalAlignment = HorizontalAlignment.Center,
-		TextAlignment = TextAlignment.Center,
-		TextWrapping = TextWrapping.Wrap,
-		MaxWidth = 420.0
-	};
-
 	private readonly Button _prev;
 
 	private readonly Button _next;
@@ -313,7 +297,37 @@ public sealed class PreviewOverlay : Grid
 
 	private async Task LoadAsync()
 	{
+		try
+		{
+			await LoadCoreAsync();
+		}
+		catch (Exception e)
+		{
+			Fail("This file couldn't be shown here.");
+		}
+	}
+
+	private async Task LoadCoreAsync()
+	{
 		int version = ++_version;
+		// Built fresh on every load.  These used to be constructor fields, so the
+		// second preview onward handed the same ProgressBar/TextBlock to a second
+		// parent: UIElementCollection.Add threw 0x800F1000, the fire-and-forget
+		// LoadAsync swallowed it, and the viewer stayed blank with no message.
+		ProgressBar progress = new ProgressBar
+		{
+			Maximum = 1.0,
+			Width = 260.0,
+			HorizontalAlignment = HorizontalAlignment.Center
+		};
+		TextBlock status = new TextBlock
+		{
+			Foreground = Brushes.Solid("#B3FFFFFF"),
+			HorizontalAlignment = HorizontalAlignment.Center,
+			TextAlignment = TextAlignment.Center,
+			TextWrapping = TextWrapping.Wrap,
+			MaxWidth = 420.0
+		};
 		StopPlayer();
 		UpdateChrome();
 		CloudFile file = Current;
@@ -341,11 +355,11 @@ public sealed class PreviewOverlay : Grid
 				Foreground = foreground
 			}
 		});
-		_progress.Value = 0.0;
-		_progress.IsIndeterminate = true;
-		_status.Text = "Loading from Telegram · " + TelegramCloud.FormatBytes(file.SizeBytes);
-		stackPanel.Children.Add(_progress);
-		stackPanel.Children.Add(_status);
+		progress.Value = 0.0;
+		progress.IsIndeterminate = true;
+		status.Text = "Loading from Telegram · " + TelegramCloud.FormatBytes(file.SizeBytes);
+		stackPanel.Children.Add(progress);
+		stackPanel.Children.Add(status);
 		_stage.Children.Add(stackPanel);
 		string text;
 		try
@@ -356,9 +370,9 @@ public sealed class PreviewOverlay : Grid
 				{
 					if (version == _version)
 					{
-						_progress.IsIndeterminate = false;
-						_progress.Value = p;
-						_status.Text = $"Loading from Telegram · {p:P0} of {TelegramCloud.FormatBytes(file.SizeBytes)}";
+						progress.IsIndeterminate = false;
+						progress.Value = p;
+						status.Text = $"Loading from Telegram · {p:P0} of {TelegramCloud.FormatBytes(file.SizeBytes)}";
 					}
 				});
 			});
@@ -392,7 +406,7 @@ public sealed class PreviewOverlay : Grid
 			UIElement item;
 			if (flag)
 			{
-				_status.Text = "Preparing photo…";
+				status.Text = "Preparing photo…";
 				string path = await PreviewJpegAsync(text);
 				if (version != _version)
 				{
