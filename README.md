@@ -1,4 +1,4 @@
-# Clawgram
+﻿# Clawgram
 
 **Your files, in your own Telegram. Free for everyone, forever.**
 
@@ -11,7 +11,7 @@ by a .NET 10 core library that talks to Telegram through TDLib.
 
 - **Developer:** Axrosen
 - **License:** MIT — see [LICENSE](LICENSE)
-- **Version:** 2.0.0
+- **Version:** 2.0.1
 
 ---
 
