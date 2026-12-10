@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Threading;
@@ -278,6 +278,12 @@ public sealed class FileItem : Observable
 		{
 			await LoadThumbnailAsync(text2);
 		}
+		else if (text2 == null)
+		{
+			// Nothing was produced (usually cancelled because the page went away).
+			// Clear the latch so a later pass can try again instead of staying blurry.
+			_thumbRequested = false;
+		}
 	}
 
 	public override string ToString()
@@ -333,10 +339,13 @@ public sealed class FileItem : Observable
 			{
 				DecodePixelWidth = (blurry ? 40 : 240)
 			};
-			using InMemoryRandomAccessStream stream = new InMemoryRandomAccessStream();
+			InMemoryRandomAccessStream stream = new InMemoryRandomAccessStream();
 			await stream.WriteAsync(bytes.AsBuffer());
 			stream.Seek(0uL);
 			await image.SetSourceAsync(stream);
+			// Keep the stream open until the bitmap has decoded and rendered.
+			image.ImageOpened += (sender, args) => stream.Dispose();
+			image.ImageFailed += (sender, args) => stream.Dispose();
 			if (!blurry)
 			{
 				_sharpThumb = true;

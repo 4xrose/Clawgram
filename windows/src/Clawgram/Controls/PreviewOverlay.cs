@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -528,10 +528,20 @@ public sealed class PreviewOverlay : Grid
 	private static async Task<UIElement> ImageView(string path)
 	{
 		BitmapImage bitmap = new BitmapImage();
-		using (IRandomAccessStreamWithContentType stream = await (await StorageFile.GetFileFromPathAsync(path)).OpenReadAsync())
+		IRandomAccessStreamWithContentType stream = await (await StorageFile.GetFileFromPathAsync(path)).OpenReadAsync();
+		try
 		{
 			await bitmap.SetSourceAsync(stream);
 		}
+		catch
+		{
+			stream.Dispose();
+			throw;
+		}
+		// Hold the stream until the bitmap has decoded and rendered. Closing it the
+		// moment SetSourceAsync returns left the viewer blank on some files.
+		bitmap.ImageOpened += (sender, args) => stream.Dispose();
+		bitmap.ImageFailed += (sender, args) => stream.Dispose();
 		Image image = new Image
 		{
 			Source = bitmap,
@@ -551,8 +561,15 @@ public sealed class PreviewOverlay : Grid
 		};
 		scroller.SizeChanged += (object _, SizeChangedEventArgs e) =>
 		{
-			image.MaxWidth = e.NewSize.Width - 48.0;
-			image.MaxHeight = e.NewSize.Height - 24.0;
+			// SizeChanged can fire before the overlay has a real size, and a negative
+			// MaxWidth/MaxHeight collapses the image to nothing (an empty viewer).
+			double maxWidth = e.NewSize.Width - 48.0;
+			double maxHeight = e.NewSize.Height - 24.0;
+			if (maxWidth > 0.0 && maxHeight > 0.0)
+			{
+				image.MaxWidth = maxWidth;
+				image.MaxHeight = maxHeight;
+			}
 		};
 		image.DoubleTapped += (object _, DoubleTappedRoutedEventArgs e) =>
 		{
