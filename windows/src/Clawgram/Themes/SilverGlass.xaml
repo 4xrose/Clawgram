@@ -21,7 +21,7 @@
                 </LinearGradientBrush.GradientStops>
             </LinearGradientBrush>
             <SolidColorBrush x:Key="ClawgramPressedBrush" Color="#1414171C" />
-            <CornerRadius x:Key="ClawgramPillCornerRadius">12</CornerRadius>
+            <CornerRadius x:Key="ClawgramPillCornerRadius">100</CornerRadius>
             <SolidColorBrush x:Key="ClawgramPanelBrush" Color="#C7FFFFFF" />
             <SolidColorBrush x:Key="ClawgramPageBrush" Color="#00FFFFFF" />
             <SolidColorBrush x:Key="ClawgramOnInkBrush" Color="#FFFFFFFF" />
@@ -90,7 +90,7 @@
                 </LinearGradientBrush.GradientStops>
             </LinearGradientBrush>
             <SolidColorBrush x:Key="ClawgramPressedBrush" Color="#17FFFFFF" />
-            <CornerRadius x:Key="ClawgramPillCornerRadius">12</CornerRadius>
+            <CornerRadius x:Key="ClawgramPillCornerRadius">100</CornerRadius>
             <SolidColorBrush x:Key="ClawgramPanelBrush" Color="#12FFFFFF" />
             <SolidColorBrush x:Key="ClawgramPageBrush" Color="#00FFFFFF" />
             <SolidColorBrush x:Key="ClawgramOnInkBrush" Color="#FF14171C" />
