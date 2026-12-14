@@ -11,7 +11,7 @@ by a .NET 10 core library that talks to Telegram through TDLib.
 
 - **Developer:** Axrosen
 - **License:** MIT — see [LICENSE](LICENSE)
-- **Version:** 2.0.3
+- **Version:** 2.0.4
 
 ---
 

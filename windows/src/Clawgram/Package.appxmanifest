@@ -17,7 +17,7 @@
   -->
   <Identity Name="Axrosen.Clawgram"
             Publisher="CN=31DFA3BA-9141-4790-B4A1-DF59A973DA12"
-            Version="2.0.3.0"
+            Version="2.0.4.0"
             ProcessorArchitecture="x64" />
 
   <Properties>
