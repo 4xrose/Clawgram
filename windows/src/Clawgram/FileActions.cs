@@ -339,6 +339,117 @@ public static class FileActions
 		Toast("Name copied");
 	}
 
+	/// <summary>Public t.me link for the message storing this file, or null if it has none.</summary>
+	public static string? DirectLink(CloudFile file)
+	{
+		return MessageLink.For(file.ChatId, file.MessageId);
+	}
+
+	public static void CopyDirectLink(CloudFile file)
+	{
+		string? link = DirectLink(file);
+		if (link == null)
+		{
+			Toast("This file has no shareable link", "\ue783");
+			return;
+		}
+		DataPackage dataPackage = new DataPackage();
+		dataPackage.SetText(link);
+		Clipboard.SetContent(dataPackage);
+		Toast("Link copied - only this chat's members can open it");
+	}
+
+	[ComImport]
+	[Guid("a5a8f257-9cd8-4e81-aad5-23b3177c247a")]
+	[InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+	private interface IDataTransferManagerInterop
+	{
+		IntPtr GetForWindow([In] ref Guid riid, [In] IntPtr hwnd);
+
+		void ShowShareUIForWindow([In] IntPtr hwnd);
+	}
+
+	private static DataTransferManager? _shareManager;
+	private static IReadOnlyList<IStorageItem>? _shareItems;
+	private static string _shareTitle = "Clawgram";
+	private static string? _shareLink;
+
+	/// <summary>Hands the file to the Windows share sheet (WhatsApp, Telegram, mail, ...).</summary>
+	public static async Task ShareAsync(CloudFile file, FileItem? item = null)
+	{
+		await ShareAsync(new List<CloudFile> { file }, item);
+	}
+
+	public static async Task ShareAsync(IReadOnlyList<CloudFile> files, FileItem? item = null)
+	{
+		if (files.Count == 0)
+		{
+			return;
+		}
+		try
+		{
+			List<IStorageItem> items = new List<IStorageItem>();
+			foreach (CloudFile file in files)
+			{
+				string? path = await EnsureLocalCopyAsync(file, (double p) =>
+				{
+					if (files.Count == 1 && item != null)
+					{
+						item.Fetch = p;
+					}
+				});
+				if (path != null)
+				{
+					items.Add(await StorageFile.GetFileFromPathAsync(path));
+				}
+			}
+			if (items.Count == 0)
+			{
+				Toast("Couldn't prepare the file for sharing", "\ue783");
+				return;
+			}
+			_shareItems = items;
+			_shareTitle = (files.Count == 1) ? files[0].FileName : $"{files.Count} files from Clawgram";
+			_shareLink = (files.Count == 1) ? MessageLink.For(files[0].ChatId, files[0].MessageId) : null;
+			nint hwnd = WindowNative.GetWindowHandle(App.Current.Window);
+			Guid iid = typeof(DataTransferManager).GUID;
+			IDataTransferManagerInterop interop = DataTransferManager.As<IDataTransferManagerInterop>();
+			IntPtr abi = interop.GetForWindow(ref iid, hwnd);
+			DataTransferManager manager = DataTransferManager.FromAbi(abi);
+			manager.DataRequested -= OnShareDataRequested;
+			manager.DataRequested += OnShareDataRequested;
+			_shareManager = manager;
+			interop.ShowShareUIForWindow(hwnd);
+		}
+		catch (Exception e)
+		{
+			Toast(Transfers.Friendly(e), "\ue783");
+		}
+		finally
+		{
+			if (item != null)
+			{
+				item.Fetch = 0.0;
+			}
+		}
+	}
+
+	private static void OnShareDataRequested(DataTransferManager sender, DataRequestedEventArgs e)
+	{
+		if (_shareManager == null || _shareItems == null || _shareItems.Count == 0)
+		{
+			e.Request.FailWithDisplayText("Nothing to share");
+			return;
+		}
+		DataPackage dataPackage = e.Request.Data;
+		dataPackage.Properties.Title = _shareTitle;
+		if (_shareLink != null)
+		{
+			dataPackage.SetWebLink(new Uri(_shareLink));
+		}
+		dataPackage.SetStorageItems(_shareItems);
+	}
+
 	public static async Task ShowPropertiesAsync(XamlRoot root, CloudFile file)
 	{
 		Grid grid = new Grid

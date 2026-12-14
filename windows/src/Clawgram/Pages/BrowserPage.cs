@@ -1146,6 +1146,14 @@ public sealed partial class BrowserPage : Page
 			{
 				FileActions.ShowInExplorerAsync(file);
 			}));
+			menuFlyout.Items.Add(Item("Share…", "\ue72d", () =>
+			{
+				FileActions.ShareAsync(file, item);
+			}));
+			menuFlyout.Items.Add(Item("Copy link", "\ue71b", () =>
+			{
+				FileActions.CopyDirectLink(file);
+			}));
 			menuFlyout.Items.Add(new MenuFlyoutSeparator());
 			menuFlyout.Items.Add(Item(file.IsStarred ? "Remove star" : "Star", file.IsStarred ? "\ue8d9" : "\ue734", () =>
 			{
@@ -1206,6 +1214,10 @@ public sealed partial class BrowserPage : Page
 			menuFlyout.Items.Add(Item("Save to folder…", "\ue792", () =>
 			{
 				FileActions.SaveManyToAsync(selection);
+			}));
+			menuFlyout.Items.Add(Item($"Share {selection.Count} files", "\ue72d", () =>
+			{
+				FileActions.ShareAsync(selection);
 			}));
 			menuFlyout.Items.Add(Item("Move to…", "\ue8de", () =>
 			{
