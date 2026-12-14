@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.IO;
 using System.Linq;
@@ -62,14 +62,9 @@ public static class ThumbnailDeriver
 		{
 			return false;
 		}
-		if (!ImageThumbs.IsHeif(file.FileName))
-		{
-			byte[] miniThumbnail = file.MiniThumbnail;
-			if (miniThumbnail != null && miniThumbnail.Length > 0)
-			{
-				return false;
-			}
-		}
+		// A minithumbnail is far too small for a 148px tile and this message has no
+		// separate thumbnail file, so deriving from the file itself is the only way
+		// to get a real image.  The size caps below still bound what we will pull.
 		string localPath = file.LocalPath;
 		if (localPath == null || !File.Exists(localPath))
 		{

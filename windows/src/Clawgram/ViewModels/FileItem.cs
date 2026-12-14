@@ -242,6 +242,7 @@ public sealed class FileItem : Observable
 		}
 	}
 
+
 	public void EnsureThumbnail()
 	{
 		if (_thumbRequested)
@@ -255,6 +256,14 @@ public sealed class FileItem : Observable
 			LoadThumbnailAsync(thumbnailPath);
 			return;
 		}
+		int? thumbId = _file.ThumbnailFileId;
+		if (thumbId.HasValue)
+		{
+			// The real thumbnail exists on Telegram but was never fetched for this
+			// file - prefetching only covers the head of a listing.  Ask for the one
+			// this tile needs; ThumbnailReady swaps it in when it lands.
+			AppServices.Cloud.RequestThumbnail(thumbId.Value);
+		}
 		byte[] miniThumbnail = _file.MiniThumbnail;
 		if (miniThumbnail != null && miniThumbnail.Length > 0)
 		{
@@ -267,6 +276,23 @@ public sealed class FileItem : Observable
 	}
 
 	private async Task DeriveThumbnailAsync(CancellationToken ct)
+	{
+		try
+		{
+			await DeriveCoreAsync(ct);
+		}
+		catch (Exception)
+		{
+			// Cancelled or failed mid-flight.  Clear the latch so the next time this
+			// tile scrolls into view it tries again instead of staying blurry.
+			if (!_sharpThumb)
+			{
+				_thumbRequested = false;
+			}
+		}
+	}
+
+	private async Task DeriveCoreAsync(CancellationToken ct)
 	{
 		string text = ThumbnailDeriver.Cached(_file);
 		if (text == null)

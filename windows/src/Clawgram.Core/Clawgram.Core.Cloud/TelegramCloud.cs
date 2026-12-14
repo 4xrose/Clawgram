@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
@@ -1464,24 +1464,34 @@ public sealed class TelegramCloud
 		}
 	}
 
+	// Ask TDLib for a single thumbnail.  PrefetchThumbnails only covers the first
+	// 120 files of a listing, so anything scrolled into view later never got its
+	// real thumbnail and stayed on the tiny minithumbnail.  EnsureThumbnail calls
+	// this for the tile that is actually on screen; completion arrives as updateFile
+	// and raises ThumbnailReady, which the pages hand back to the tile.
+	public void RequestThumbnail(int thumbnailFileId)
+	{
+		if (_thumbWanted.TryAdd(thumbnailFileId, 0))
+		{
+			Td.SendFireAndForget(new JsonObject
+			{
+				["@type"] = "downloadFile",
+				["file_id"] = thumbnailFileId,
+				["priority"] = 8,
+				["offset"] = 0,
+				["limit"] = 0,
+				["synchronous"] = false
+			});
+		}
+	}
+
 	private void PrefetchThumbnails(IEnumerable<CloudFile> files)
 	{
 		foreach (int item in (from f in files
 			where f.ThumbnailPath == null && f.ThumbnailFileId.HasValue
 			select f.ThumbnailFileId.Value).Distinct().Take(120))
 		{
-			if (_thumbWanted.TryAdd(item, 0))
-			{
-				Td.SendFireAndForget(new JsonObject
-				{
-					["@type"] = "downloadFile",
-					["file_id"] = item,
-					["priority"] = 8,
-					["offset"] = 0,
-					["limit"] = 0,
-					["synchronous"] = false
-				});
-			}
+			RequestThumbnail(item);
 		}
 	}
 
