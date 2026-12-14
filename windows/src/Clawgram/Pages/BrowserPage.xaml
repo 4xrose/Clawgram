@@ -326,7 +326,7 @@
                             SelectionMode="Extended"
                             Visibility="Collapsed"
                             ItemTemplate="{StaticResource FileListTemplate}"
-                            ItemContainerStyle="{StaticResource CardListItemStyle}"  RightTapped="OnFileRightTapped" KeyDown="OnFileKeyDown" DoubleTapped="OnFileDoubleTapped" SelectionChanged="OnFileSelectionChanged"/>
+                            ItemContainerStyle="{StaticResource CardListItemStyle}"  RightTapped="OnFileRightTapped" SelectionChanged="OnFileSelectionChanged"/><!-- KeyDown + DoubleTapped are attached once in the code-behind for FileGrid and FileList; declaring them here too made every open run twice. -->
                         <StackPanel x:Name="Skeleton" Padding="36,8" Spacing="12" Visibility="Collapsed" IsHitTestVisible="False">
                             <StackPanel.Children>
                                 <StackPanel Orientation="Horizontal" Spacing="12">

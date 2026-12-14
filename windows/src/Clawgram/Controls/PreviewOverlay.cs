@@ -12,6 +12,8 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Clawgram.Core.Cloud;
 using Clawgram.ViewModels;
+using System.Runtime.InteropServices.WindowsRuntime;
+using Windows.ApplicationModel.DataTransfer;
 using Windows.Data.Pdf;
 using Windows.Media.Core;
 using Windows.Media.Playback;
@@ -58,7 +60,15 @@ public sealed class PreviewOverlay : Grid
 
 	private int _version;
 
+	private long _openedAtTicks;
+
 	private MediaPlayerElement? _player;
+
+	private readonly Button _copy;
+
+	private Image? _photo;
+
+	private string? _imagePath;
 
 	private CloudFile Current => _files[_index];
 
@@ -111,6 +121,8 @@ public sealed class PreviewOverlay : Grid
 		{
 			FileActions.DownloadAsync(new _003C_003Ez__ReadOnlySingleElementList<CloudFile>(Current));
 		}));
+		_copy = Tool("\ue8c8", "Copy image", CopyImage);
+		stackPanel2.Children.Add(_copy);
 		stackPanel2.Children.Add(Tool("\ue8a7", "Open in app", () =>
 		{
 			FileActions.OpenExternallyAsync(Current, null);
@@ -144,6 +156,7 @@ public sealed class PreviewOverlay : Grid
 		Children.Add(_prev);
 		Children.Add(_next);
 		KeyDown += OnKeyDown;
+		Tapped += OnBackdropTapped;
 	}
 
 	private static Button Tool(string glyph, string tip, Action click)
@@ -197,6 +210,7 @@ public sealed class PreviewOverlay : Grid
 
 	public void Show(IReadOnlyList<CloudFile> files, int index)
 	{
+		_openedAtTicks = Environment.TickCount64;
 		_files = files;
 		_index = Math.Clamp(index, 0, files.Count - 1);
 		Visibility = Visibility.Visible;
@@ -266,6 +280,7 @@ public sealed class PreviewOverlay : Grid
 		_next.Visibility = ((_index >= _files.Count - 1) ? Visibility.Collapsed : Visibility.Visible);
 		((FontIcon)_star.Content).Glyph = (current.IsStarred ? "\ue735" : "\ue734");
 		((FontIcon)_star.Content).Foreground = (current.IsStarred ? Brushes.Resource("ClawgramGoldBrush") : Brushes.Solid("#FFFFFF"));
+		_copy.Visibility = ((FileKinds.Of(current.FileName, current.MimeType) == FileKind.Image) ? Visibility.Visible : Visibility.Collapsed);
 	}
 
 	private async Task ToggleStarAsync()
@@ -307,9 +322,12 @@ public sealed class PreviewOverlay : Grid
 		}
 	}
 
+
 	private async Task LoadCoreAsync()
 	{
 		int version = ++_version;
+		_photo = null;
+		_imagePath = null;
 		// Built fresh on every load.  These used to be constructor fields, so the
 		// second preview onward handed the same ProgressBar/TextBlock to a second
 		// parent: UIElementCollection.Add threw 0x800F1000, the fire-and-forget
@@ -412,6 +430,7 @@ public sealed class PreviewOverlay : Grid
 				{
 					return;
 				}
+				_imagePath = path;
 				item = await ImageView(path);
 			}
 			else
@@ -428,6 +447,7 @@ public sealed class PreviewOverlay : Grid
 				case ".dng":
 					goto IL_0508;
 				}
+				_imagePath = text;
 				item = await ImageView(text);
 			}
 			goto IL_0650;
@@ -436,6 +456,14 @@ public sealed class PreviewOverlay : Grid
 			{
 				_stage.Children.Clear();
 				_stage.Children.Add(item);
+				DispatcherQueue.TryEnqueue(() =>
+				{
+					if (_photo != null && _photo.ActualWidth <= 0.0 && _stage.ActualWidth > 0.0)
+					{
+						_photo.MaxWidth = _stage.ActualWidth - 48.0;
+						_photo.MaxHeight = _stage.ActualHeight - 24.0;
+					}
+				});
 			}
 			return;
 			IL_0508:
@@ -458,7 +486,7 @@ public sealed class PreviewOverlay : Grid
 			}
 			goto IL_0650;
 		}
-		catch (Exception)
+		catch (Exception e)
 		{
 			if (version == _version)
 			{
@@ -523,6 +551,79 @@ public sealed class PreviewOverlay : Grid
 		_stage.Children.Add(stackPanel);
 	}
 
+	// Clicking the dark area around the photo closes the viewer; taps on the
+	// photo, its scrollbars or the toolbar are left alone.
+	private void OnBackdropTapped(object sender, TappedRoutedEventArgs e)
+	{
+		// The double-tap that opens the viewer can still be in flight when the
+		// overlay becomes visible, so its Tapped lands here. Closing on that
+		// gesture made the photo vanish the instant it appeared.
+		if (Environment.TickCount64 - _openedAtTicks < 700)
+		{
+			return;
+		}
+		if (!(e.OriginalSource is DependencyObject source) || IsInteractive(source) || !IsInOverlay(source))
+		{
+			return;
+		}
+		Close();
+	}
+
+	private bool IsInOverlay(DependencyObject? element)
+	{
+		while (element != null)
+		{
+			if (ReferenceEquals(element, this))
+			{
+				return true;
+			}
+			element = VisualTreeHelper.GetParent(element);
+		}
+		return false;
+	}
+
+	private static bool IsInteractive(DependencyObject? element)
+	{
+		while (element != null)
+		{
+			if (element is Button || element is Image || element is TextBlock || element is TextBox || element is Slider || element is MediaPlayerElement)
+			{
+				return true;
+			}
+			element = VisualTreeHelper.GetParent(element);
+		}
+		return false;
+	}
+
+	private async void CopyImage()
+	{
+		string? path = _imagePath;
+		if (path == null || !File.Exists(path))
+		{
+			return;
+		}
+		try
+		{
+			DataPackage dataPackage = new DataPackage();
+			dataPackage.RequestedOperation = DataPackageOperation.Copy;
+			// as a file (Explorer, Word, ...) and as bitmap data (image editors)
+			StorageFile file = await StorageFile.GetFileFromPathAsync(path);
+			dataPackage.SetStorageItems(new List<IStorageItem> { file });
+			byte[] bytes = await File.ReadAllBytesAsync(path);
+			InMemoryRandomAccessStream stream = new InMemoryRandomAccessStream();
+			await stream.WriteAsync(bytes.AsBuffer());
+			stream.Seek(0uL);
+			dataPackage.SetBitmap(RandomAccessStreamReference.CreateFromStream(stream));
+			Clipboard.SetContent(dataPackage);
+			Clipboard.Flush();
+			FileActions.Toast("Image copied to clipboard", "\ue8c8");
+		}
+		catch (Exception)
+		{
+			FileActions.Toast("Couldn't copy that image", "\ue783");
+		}
+	}
+
 	private static Task<string> PreviewJpegAsync(string source)
 	{
 		return Task.Run(() =>
@@ -539,23 +640,54 @@ public sealed class PreviewOverlay : Grid
 		});
 	}
 
-	private static async Task<UIElement> ImageView(string path)
+	private async Task<UIElement> ImageView(string path)
 	{
 		BitmapImage bitmap = new BitmapImage();
-		IRandomAccessStreamWithContentType stream = await (await StorageFile.GetFileFromPathAsync(path)).OpenReadAsync();
+		IRandomAccessStreamWithContentType? stream = null;
+		bool setSourceDone;
+		bool decodeSeen;
+		bool released;
+		void Release()
+		{
+			// Only let go once SetSourceAsync has returned: disposing the stream
+			// underneath an in-flight decode left the viewer blank on some files.
+			if (setSourceDone && !released)
+			{
+				released = true;
+				stream?.Dispose();
+			}
+		}
+		setSourceDone = false;
+		decodeSeen = false;
+		released = false;
+		// Subscribe first: SetSourceAsync can finish the decode before it returns,
+		// and an event raised after that point is never delivered to a late handler.
+		bitmap.ImageOpened += (sender, args) =>
+		{
+			decodeSeen = true;
+			Release();
+		};
+		bitmap.ImageFailed += (sender, args) =>
+		{
+			decodeSeen = true;
+			Release();
+		};
+		stream = await (await StorageFile.GetFileFromPathAsync(path)).OpenReadAsync();
 		try
 		{
 			await bitmap.SetSourceAsync(stream);
 		}
-		catch
+		catch (Exception se)
 		{
-			stream.Dispose();
+			setSourceDone = true;
+			Release();
 			throw;
 		}
-		// Hold the stream until the bitmap has decoded and rendered. Closing it the
-		// moment SetSourceAsync returns left the viewer blank on some files.
-		bitmap.ImageOpened += (sender, args) => stream.Dispose();
-		bitmap.ImageFailed += (sender, args) => stream.Dispose();
+		setSourceDone = true;
+		if (decodeSeen)
+		{
+			Release();
+		}
 		Image image = new Image
 		{
 			Source = bitmap,
@@ -589,6 +721,7 @@ public sealed class PreviewOverlay : Grid
 		{
 			scroller.ChangeView(null, null, (scroller.ZoomFactor > 1.01f) ? 1f : 2.5f);
 		};
+		_photo = image;
 		return scroller;
 	}
 
